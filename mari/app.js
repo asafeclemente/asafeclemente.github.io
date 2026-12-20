@@ -101,16 +101,20 @@
   }
 
   function syncMusicUI() {
-    if (!btnToggleMusic || !musicStatusLbl) return;
+    if (!btnToggleMusic) return;
     if (!musicAvailable) {
       btnToggleMusic.classList.remove("is-on");
+      btnToggleMusic.classList.add("is-muted");
       btnToggleMusic.setAttribute("aria-pressed", "false");
-      musicStatusLbl.textContent = "sem trilha";
+      btnToggleMusic.title = "Sem trilha de fundo";
+      if (musicStatusLbl) musicStatusLbl.textContent = "sem trilha";
       return;
     }
     btnToggleMusic.classList.toggle("is-on", musicEnabled);
+    btnToggleMusic.classList.toggle("is-muted", !musicEnabled);
     btnToggleMusic.setAttribute("aria-pressed", musicEnabled ? "true" : "false");
-    musicStatusLbl.textContent = musicEnabled ? "música" : "mudo";
+    btnToggleMusic.title = musicEnabled ? "Mutar música de fundo" : "Ligar música de fundo";
+    if (musicStatusLbl) musicStatusLbl.textContent = musicEnabled ? "música" : "mudo";
   }
 
   function startBgMusic() {
@@ -246,11 +250,73 @@
     updateMusicDuck();
   }
 
+  // Auto-slideshow for chapter photos (pauses on manual click, zoom, or video play)
+  const SLIDESHOW_MS = 4500;
+  let slideshowTimer = null;
+  let isAutoSlideTick = false;
+
+  function stopSlideshow() {
+    if (slideshowTimer) {
+      clearInterval(slideshowTimer);
+      slideshowTimer = null;
+    }
+  }
+
+  function swapImageSmooth(imgEl, newSrc) {
+    if (!imgEl || !newSrc) return;
+    if (imgEl.getAttribute("src") === newSrc) return;
+    imgEl.classList.add("is-swapping");
+    setTimeout(() => {
+      imgEl.src = newSrc;
+      const done = () => imgEl.classList.remove("is-swapping");
+      if (imgEl.complete) done();
+      else {
+        imgEl.addEventListener("load", done, { once: true });
+        imgEl.addEventListener("error", done, { once: true });
+      }
+    }, 90);
+  }
+
+  function startSlideshowForScene(sceneEl) {
+    stopSlideshow();
+    if (!sceneEl) return;
+
+    const photoPane = sceneEl.querySelector('[data-pane="photo"]');
+    const videoPane = sceneEl.querySelector('[data-pane="video"]');
+    let photoThumbs = [];
+    if (photoPane || videoPane) {
+      if (!photoPane || !photoPane.classList.contains("active-pane")) return;
+      photoThumbs = Array.from(sceneEl.querySelectorAll(".thumb:not(.thumb-video)"));
+    } else {
+      photoThumbs = Array.from(sceneEl.querySelectorAll(".polaroid-stage .thumb"));
+    }
+    if (photoThumbs.length < 2) return;
+
+    slideshowTimer = setInterval(() => {
+      const eeModalEl = document.getElementById("eeModal");
+      if (
+        activeVideoCount > 0 ||
+        !lightbox.classList.contains("hidden") ||
+        (readerModal && !readerModal.classList.contains("hidden")) ||
+        (eeModalEl && !eeModalEl.classList.contains("hidden"))
+      ) {
+        return;
+      }
+      let curIdx = photoThumbs.findIndex((t) => t.classList.contains("active"));
+      if (curIdx < 0) curIdx = 0;
+      const nextIdx = (curIdx + 1) % photoThumbs.length;
+      isAutoSlideTick = true;
+      photoThumbs[nextIdx].click();
+      isAutoSlideTick = false;
+    }, SLIDESHOW_MS);
+  }
+
   // Bind ducking to every <video>
   function bindVideoDucking() {
     document.querySelectorAll("video").forEach((v) => {
       v.addEventListener("play", () => {
         stopVoice(); // avoid voice + video talking at once
+        stopSlideshow();
         activeVideoCount = Math.max(1, activeVideoCount + 1);
         updateMusicDuck();
       });
@@ -267,6 +333,10 @@
   // SCENE NAVIGATION
   // =====================================================================
   function showScene(id) {
+    if (id !== "cover" && window.StoryAuth && !window.StoryAuth.isUnlocked()) {
+      id = "cover";
+    }
+    stopSlideshow();
     pauseAllVideos();
     scenes.forEach((s) => s.classList.remove("active"));
 
@@ -323,6 +393,7 @@
     if (targetEl) {
       targetEl.scrollTop = 0;
       targetEl.classList.add("active");
+      if (currentChapter >= 1) startSlideshowForScene(targetEl);
     }
   }
 
@@ -369,10 +440,22 @@
     showScene(mqLandscape.matches ? 1 : "rotate");
   }
 
-  btnStart.addEventListener("click", () => {
+  let contentUnlockedOnce = false;
+  function onContentUnlocked() {
+    if (window.StoryAuth) window.StoryAuth.hydrateLockedMedia();
+    if (!contentUnlockedOnce) {
+      contentUnlockedOnce = true;
+      renderBook();
+      if (window.StoryPreloader) {
+        window.StoryPreloader.start();
+      }
+    }
+  }
+
+  function startCoverTransition() {
     if (isTransitioningCover) return;
     isTransitioningCover = true;
-    startBgMusic(); // unlock AudioContext synchronously inside user tap!
+    startBgMusic();
     if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       isTransitioningCover = false;
       afterCoverZoom();
@@ -384,6 +467,22 @@
       coverScene.classList.remove("is-zooming");
       isTransitioningCover = false;
     }, 480);
+  }
+
+  btnStart.addEventListener("click", () => {
+    if (isTransitioningCover) return;
+    if (window.StoryAuth) {
+      window.StoryAuth.requireUnlock({
+        onBeforeVerify: () => initAudioEngine(),
+        onSuccess: () => {
+          onContentUnlocked();
+          startCoverTransition();
+        },
+      });
+    } else {
+      onContentUnlocked();
+      startCoverTransition();
+    }
   });
 
   btnEnterStory.addEventListener("click", () => {
@@ -470,6 +569,11 @@
 
   // Keyboard navigation (desktop testing)
   document.addEventListener("keydown", (e) => {
+    const authModalEl = document.getElementById("authModal");
+    if (authModalEl && !authModalEl.classList.contains("hidden")) {
+      if (e.key === "Escape" && window.StoryAuth) window.StoryAuth.closeModal();
+      return;
+    }
     const eeModalEl = document.getElementById("eeModal");
     if (eeModalEl && !eeModalEl.classList.contains("hidden")) {
       if (e.key === "Escape" && window.StoryEasterEggs) window.StoryEasterEggs.closeModal();
@@ -498,8 +602,9 @@
   let touchStartX = 0;
   let touchStartY = 0;
   document.getElementById("stage").addEventListener("touchstart", (e) => {
+    const authModalEl = document.getElementById("authModal");
     const eeModalEl = document.getElementById("eeModal");
-    if (currentChapter < 1 || !lightbox.classList.contains("hidden") || (readerModal && !readerModal.classList.contains("hidden")) || (eeModalEl && !eeModalEl.classList.contains("hidden"))) return;
+    if (currentChapter < 1 || !lightbox.classList.contains("hidden") || (readerModal && !readerModal.classList.contains("hidden")) || (eeModalEl && !eeModalEl.classList.contains("hidden")) || (authModalEl && !authModalEl.classList.contains("hidden"))) return;
     const tag = e.target.tagName;
     if (tag === "VIDEO" || tag === "BUTTON" || tag === "INPUT" || tag === "A" || e.target.closest(".nav-dock") || e.target.closest(".book-nav") || e.target.closest(".thumb-strip") || e.target.closest(".sheet-2d-viewport") || e.target.closest(".reader-modal") || e.target.closest(".finale-toc")) {
       touchStartX = null;
@@ -543,9 +648,11 @@
     const thumbs = stageEl.querySelectorAll(".thumb");
     thumbs.forEach((btn) => {
       btn.addEventListener("click", () => {
+        if (!isAutoSlideTick) stopSlideshow();
         thumbs.forEach((t) => t.classList.remove("active"));
         btn.classList.add("active");
-        imgEl.src = btn.dataset.src;
+        if (isAutoSlideTick) swapImageSmooth(imgEl, btn.dataset.src);
+        else imgEl.src = btn.dataset.src;
         capEl.textContent = btn.dataset.cap || "";
         dateEl.textContent = btn.dataset.date || "";
         imgEl.dataset.note = btn.dataset.note || "";
@@ -577,6 +684,7 @@
 
     thumbs.forEach((btn) => {
       btn.addEventListener("click", () => {
+        if (!isAutoSlideTick) stopSlideshow();
         thumbs.forEach((t) => t.classList.remove("active"));
         btn.classList.add("active");
 
@@ -585,7 +693,8 @@
         const pane = btn.dataset[`${prefix}Pane`];
 
         if (imgSrc && photoImg) {
-          photoImg.src = imgSrc;
+          if (isAutoSlideTick) swapImageSmooth(photoImg, imgSrc);
+          else photoImg.src = imgSrc;
           if (photoCap) photoCap.textContent = btn.dataset.cap || "";
           if (photoDate) photoDate.textContent = btn.dataset.date || "";
           photoImg.dataset.note = btn.dataset.note || "";
@@ -756,6 +865,7 @@
   const lbClose = document.getElementById("lbClose");
 
   function openLightbox(src, cap, date, note) {
+    stopSlideshow();
     lbImg.src = src;
     lbCaption.textContent = cap || "";
     lbDate.textContent = date || "";
@@ -829,13 +939,14 @@
     }
   }
 
-  // Initialize (supports optional ?scene=cover|rotate|1..12 for quick testing)
+  // Initialize — keep internal media & preloading completely locked until password verified
   bindVideoDucking();
   syncMusicUI();
-  renderBook();
   const qp = new URLSearchParams(window.location.search).get("scene");
-  showScene(qp || "cover");
-  if (window.StoryPreloader) {
-    window.StoryPreloader.start();
+  if (!window.StoryAuth || window.StoryAuth.isUnlocked()) {
+    onContentUnlocked();
+    showScene(qp || "cover");
+  } else {
+    showScene("cover");
   }
 })();

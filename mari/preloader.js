@@ -140,16 +140,17 @@
       const imgPrio = ch <= 3 ? 0 : ch <= 5 ? 1 : 2;
       const vidPrio = ch <= 5 ? 1 : 3;
 
-      // img[src]
-      section.querySelectorAll("img[src]").forEach((img) => {
-        addTask(img.getAttribute("src"), "image", imgPrio, ch);
+      // img[src] or locked data-locked-src
+      section.querySelectorAll("img").forEach((img) => {
+        const src = img.getAttribute("src") || img.dataset.lockedSrc;
+        if (src) addTask(src, "image", imgPrio, ch);
       });
 
-      // video[poster] & video[src]
+      // video[poster] & video[src] (or locked equivalents)
       section.querySelectorAll("video").forEach((vid) => {
-        const poster = vid.getAttribute("poster");
+        const poster = vid.getAttribute("poster") || vid.dataset.lockedPoster;
         if (poster) addTask(poster, "image", imgPrio, ch);
-        const src = vid.getAttribute("src") || vid.dataset.origSrc;
+        const src = vid.getAttribute("src") || vid.dataset.origSrc || vid.dataset.lockedSrc;
         if (src) {
           addTask(src, "video", vidPrio, ch);
           addTask(posterForVideo(src), "image", imgPrio, ch);
