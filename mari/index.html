@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=5" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Nossa história" />
+  <meta name="theme-color" content="#FAF5EE" />
+  <title>Nossa história | Asafe &amp; Mariana</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,400;1,600&family=Courier+Prime:wght@400;700&family=DM+Sans:ital,wght@0,400;0,500;0,700;1,400&family=Dancing+Script:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <link rel="preload" as="image" href="media/porta-retrato.jpg" fetchpriority="high" />
+  <link rel="preload" as="image" href="media/bg-scrapbook.jpg" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Subtle ambient botanical flourishes & floating petals container -->
+  <div class="petals-layer" id="petalsLayer" aria-hidden="true"></div>
+
+  <!-- Top subtle progress ribbon (hidden on Cover & Orientation screens) -->
+  <header class="top-bar hidden" id="topBar">
+    <div class="top-brand">
+      <span class="top-heart" aria-hidden="true">♥</span>
+      <span>nossa história</span>
+    </div>
+    <div class="progress-track" aria-label="Progresso dos capítulos">
+      <div class="progress-fill" id="progressFill"></div>
+    </div>
+    <button type="button" class="ee-tracker-pill hidden" id="eeTrackerBtn" aria-label="Segredos descobertos">✨ 0/8</button>
+    <div class="top-counter" id="topCounter">1 / 12</div>
+  </header>
+
+  <!-- Main Stage -->
+  <main class="stage" id="stage">
+
+    <!-- =================================================================
+         SCREEN 0: CAPA COM PORTA-RETRATO FÍSICO
+         ================================================================= -->
+    <section class="scene active scene-cover" data-scene="cover" id="scene-cover">
+      <div class="cover-card">
+        <div class="frame-3d-scene">
+          <div class="frame-3d" id="frame3d">
+            <div class="frame-3d-print">
+              <img src="media/porta-retrato.jpg" alt="Nosso porta-retrato 3D com a arte original 21/12" class="frame-3d-img" fetchpriority="high" decoding="sync" />
+              <div class="frame-3d-glass" aria-hidden="true"></div>
+            </div>
+            <div class="frame-3d-back" id="frame3dBack" aria-hidden="true">
+              <span class="frame-back-kicker">verso secreto &bull; só pra você</span>
+              <p class="frame-back-msg">
+                Mari, se você virou o porta-retrato, é porque você sempre olha além do óbvio, e é exatamente isso que eu amo em você. Obrigado por fazer desse último ano o melhor da minha vida, por me escolher todos os dias e por construir comigo uma história leve, madura e cheia de propósito. Te amo mais do que cabe em qualquer página deste caderno.
+              </p>
+              <p class="frame-back-sign">com todo o meu amor, Asafe ♥</p>
+              <span class="frame-back-hint">toque de novo para virar</span>
+            </div>
+          </div>
+          <div class="frame-3d-shadow" aria-hidden="true"></div>
+        </div>
+        <div class="cover-copy">
+          <p class="stamp-tag">21/12/2025 &bull; 20/12/2026</p>
+          <h1 class="display-title">Nossa história</h1>
+          <p class="hand-sub">um caderno vivo de memórias, risos, cartinhas e fé</p>
+          <p class="cover-hint">
+            <span class="icon-inline" aria-hidden="true">♫</span>
+            aumente o volume ou coloque fones antes de abrir
+          </p>
+          <button type="button" class="btn-primary btn-lg" id="btnStart">
+            <span aria-hidden="true">▶</span> abrir nossa história
+          </button>
+          <p class="cover-tiny">feito só para nós dois, com todo o meu amor, Asafe</p>
+          <p class="preload-status" id="preloadStatus" aria-live="polite"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================
+         SCREEN 1: ORIENTAÇÃO HORIZONTAL (PAISAGEM)
+         ================================================================= -->
+    <section class="scene scene-rotate" data-scene="rotate" id="scene-rotate">
+      <div class="rotate-card">
+        <div class="phone-anim-wrap" id="phoneAnimWrap" aria-hidden="true">
+          <div class="phone-icon">
+            <div class="phone-notch"></div>
+            <div class="phone-screen-heart">♥</div>
+          </div>
+          <div class="rotate-check">✓</div>
+        </div>
+        <p class="stamp-tag">dica de cinema</p>
+        <h2 class="scene-title" id="rotateTitle">vire o celular na horizontal</h2>
+        <p class="body-copy rotate-desc" id="rotateDesc">
+          fica bem mais cinematográfico assim: as fotos em pé aparecem como polaroids com a nossa história do ladinho!
+        </p>
+        <div class="rotate-actions">
+          <button type="button" class="btn-primary" id="btnEnterStory">
+            <span id="btnEnterLabel">já virei, começar!</span>
+            <span class="btn-arrow" aria-hidden="true">→</span>
+          </button>
+          <button type="button" class="btn-ghost-link" id="btnContinueAnyway">
+            continuar mesmo assim
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================
+         CAPÍTULO 1: ACHO Q VC GOSTA DE ACADEMIA (IG -> WA)
+         ================================================================= -->
+    <section class="scene scene-split" data-scene="1" data-chapter="1" id="scene-1">
+      <div class="split-left">
+        <div class="chat-scrap-card">
+          <div class="chat-tabs">
+            <button type="button" class="tab-pill active" data-chat-tab="ig">instagram &bull; 20/12</button>
+            <button type="button" class="tab-pill" data-chat-tab="wa">whatsapp &bull; 27/12</button>
+          </div>
+          <div class="chat-thread active" id="chat-ig">
+            <div class="chat-date">20 dez 2025 &bull; 19:06 (00:06 BRT)</div>
+            <div class="bubble bubble-mari">acho q vc gosta de academia</div>
+            <div class="bubble bubble-asafe">Kkkkkkkkkkkk acho q sim</div>
+            <div class="bubble bubble-mari">gostar é forte né</div>
+            <div class="bubble bubble-mari">eu estaria mentindo</div>
+            <div class="bubble bubble-mari bubble-rose">mas eu vou</div>
+          </div>
+          <div class="chat-thread" id="chat-wa">
+            <div class="chat-date">27 dez 2025 &bull; 22:45 BRT</div>
+            <div class="chat-aside">(sim, incrivelmente tanto tempo depois)</div>
+            <div class="bubble bubble-mari">acho q vou colocar safe safe</div>
+            <div class="bubble bubble-asafe">Quero acreditar que não foi safesafe</div>
+            <div class="bubble bubble-mari ee-tap-hint" id="eeVistoTrigger">VC TEM VISTO DESATIVADO?</div>
+            <div class="bubble bubble-mari bubble-rose ee-tap-hint" id="eeAsafinhoTrigger">asafinho</div>
+            <div class="bubble bubble-mari">ansiosa pra falar que eu não tomo banho desde o ano passado</div>
+          </div>
+        </div>
+      </div>
+      <div class="split-right">
+        <span class="chapter-kicker">capítulo 01 &bull; o começo</span>
+        <h2 class="scene-title">“acho q vc gosta de academia”</h2>
+        <p class="date-stamp">20 a 27 de dezembro de 2025</p>
+        <p class="body-copy">
+          Foi só uma resposta a um story… paramos às <strong>01:57</strong> pra dormir e às <strong>08:05</strong> eu já mandava: <em>“Ei Mari! Já chegou em Aracaju? Kkkkkkkk / Bom dia”</em>. Quem diria que em uma única noite a gente ia conversar mais do que em semanas com a tal <em>“psicóloga”</em>!
+        </p>
+        <blockquote class="hand-quote">
+          “naquele dia, algo em mim já despertava os meus olhos pra você.”
+        </blockquote>
+        <p class="micro-note">toque nas abas ao lado para ver a virada para o WhatsApp</p>
+      </div>
+    </section>
+
+    <!-- =================================================================
+         CAPÍTULO 2: O PRIMEIRO ENCONTRO (10/01/2026)
+         ================================================================= -->
+    <section class="scene scene-split" data-scene="2" data-chapter="2" id="scene-2">
+      <div class="split-left">
+        <div class="polaroid-stage" data-gallery="g2">
+          <div class="polaroid tilt-left" data-zoom-trigger>
+            <span class="washi washi-blush washi-top"></span>
+            <div class="pol-img-wrap">
+              <img src="media/photos/0110_mesa_classica.jpg" alt="Nosso primeiro encontro à mesa" class="pol-img" loading="lazy" decoding="async" />
+            </div>
+            <p class="pol-caption">nosso 1º encontro</p>
+            <p class="pol-date">10.01.2026</p>
+          </div>
+          <div class="thumb-strip">
+            <button type="button" class="thumb active" data-src="media/photos/0110_mesa_classica.jpg" data-cap="nosso 1º encontro" data-date="10.01.2026">
+              <img src="media/photos/0110_mesa_classica.jpg" alt="Foto 1" loading="lazy" decoding="async" />
+            </button>
+            <button type="button" class="thumb" data-src="media/photos/0110_restaurante_selfie.jpg" data-cap="à luz quente do restaurante" data-date="10.01.2026">
+              <img src="media/photos/0110_restaurante_selfie.jpg" alt="Foto 2" loading="lazy" decoding="async" />
+            </button>
+            <button type="button" class="thumb" data-src="media/photos/0110_mari_surpresa.jpg" data-cap="sua carinha de encanto" data-date="10.01.2026">
+              <img src="media/photos/0110_mari_surpresa.jpg" alt="Foto 3" loading="lazy" decoding="async" />
+            </button>
+            <button type="button" class="thumb" data-src="media/photos/0111_wa_selfie.jpg" data-cap="voltando feliz demais" data-date="11.01.2026">
+              <img src="media/photos/0111_wa_selfie.jpg" alt="Foto 4" loading="lazy" decoding="async" />
+            </button>
+          </div>
+        </div>
+      </div>
+      <div class="split-right">
+        <span class="chapter-kicker">capítulo 02 &bull; primeiro encontro</span>
+        <h2 class="scene-title">buquê, cartinha e o frio na barriga</h2>
+        <p class="date-stamp">10 e 11 de janeiro de 2026</p>
+        <p class="body-copy">
+          Antes mesmo de sairmos para jantar, fiz questão de conhecer seus pais. E levei um buquê com cartinha (e depois você ainda mandou foto pra Ana chorando com o buquê!).
+        </p>
+        <p class="body-copy subtle-line">
+          E antes que você diga que eu quase não te toquei… eu incrivelmente peguei na sua mão e até te abracei no Uber!
+        </p>
+        <blockquote class="hand-quote">
+          “tava tudo tão lindo, tão incrível e com muito carinho. conheci um homem mesmo.”
+        </blockquote>
+        <p class="micro-note">toque na polaroid para ampliar em tela cheia</p>
+      </div>
+    </section>
+
+    <!-- =================================================================
+         CAPÍTULO 3: FEVEREIRO, FAMÍLIAS & A PROMESSA
+         ================================================================= -->
+    <section class="scene scene-split" data-scene="3" data-chapter="3" id="scene-3">
+      <div class="split-left">
+        <div class="polaroid-stage" data-gallery="g3">
+          <div class="polaroid tilt-right" data-zoom-trigger>
+            <span class="washi washi-sage washi-top"></span>
+            <div class="pol-img-wrap">
+              <img src="media/photos/0213_lingua.jpg" alt="Selfie divertida em fevereiro" class="pol-img" loading="lazy" decoding="async" />
+            </div>
+            <p class="pol-caption">já completamente apaixonado</p>
+            <p class="pol-date">13.02.2026</p>
+          </div>
+          <div class="thumb-strip">
+            <button type="button" class="thumb active" data-src="media/photos/0213_lingua.jpg" data-cap="já completamente apaixonado" data-date="13.02.2026">
+              <img src="media/photos/0213_lingua.jpg" alt="Fevereiro" loading="lazy" decoding="async" />
+            </button>
+            <button type="button" class="thumb" data-src="media/photos/0217_almoco_familia.jpg" data-cap="as famílias já se misturando" data-date="17.02.2026">
+              <img src="media/photos/0217_almoco_familia.jpg" alt="Família" loading="lazy" decoding="async" />
+            </button>
+            <button type="button" class="thumb" data-src="media/photos/0301_bate_bate.jpg" data-cap="feliz no carrinho de bate-bate" data-date="01.03.2026">
+              <img src="media/photos/0301_bate_bate.jpg" alt="Bate-bate" loading="lazy" decoding="async" />
+            </button>
+          </div>
+        </div>
+      </div>
+      <div class="split-right">
+        <span class="chapter-kicker">capítulo 03 &bull; o tempo de Deus</span>
+        <h2 class="scene-title">“pois guarde pro namoro!”</h2>
+        <p class="date-stamp">fevereiro a 13 de março de 2026</p>
+        <p class="body-copy">
+          Entre boliche, almoços em família, o primeiro devocional juntos e uma madrugada inteira de sinceridade em 9 de fevereiro, a gente soube que estava nascendo algo raro.
+        </p>
+        <blockquote class="hand-quote">
+          “não consigo sequer olhar nos seus olhos sem querer estar ao seu lado pra sempre.”
+        </blockquote>
+        <p class="body-copy subtle-line">
+          E no dia 13/03, quando soltei um <em>“Te amo!”</em>, você avisou: <strong>“Pois guarde pro namoro!”</strong>. Eu esperei só mais <span class="ee-27h" id="ee27h">27 horas</span>.
+        </p>
+      </div>
+    </section>
+
+    <!-- =================================================================
+         CAPÍTULO 4: O PEDIDO DE NAMORO (VÍDEO COMPLETO 57,5s!)
+         ================================================================= -->
+    <section class="scene scene-split" data-scene="4" data-chapter="4" id="scene-4">
+      <div class="split-left">
+        <div class="media-switcher" id="pedidoSwitcher">
+          <!-- Default: Full 57.5s proposal video -->
+          <div class="polaroid polaroid-video tilt-left active-pane" data-pane="video">
+            <span class="washi washi-rose washi-top"></span>
+            <div class="pol-video-wrap">
+              <video src="media/videos/pedido_completo.mp4" playsinline webkit-playsinline controls preload="none" poster="media/posters/pedido_completo.jpg" class="story-video"></video>
+            </div>
+            <p class="pol-caption">seu vídeo secreto no meu celular ♥</p>
+            <p class="pol-date">15.03.2026 &bull; 01:12 (completo, 57s)</p>
+          </div>
+          <!-- Secondary photo/letter panes -->
+          <div class="polaroid tilt-right" data-pane="photo" data-zoom-trigger>
+            <span class="washi washi-blush washi-top"></span>
+            <div class="pol-img-wrap">
+              <img src="media/photos/0314_pedido_mesa.jpg" alt="Pedido de namoro à luz de vela" class="pol-img" id="pedidoPhotoImg" loading="lazy" decoding="async" />
+            </div>
+            <p class="pol-caption" id="pedidoPhotoCap">o pedido, o buquê e a aliança</p>
+            <p class="pol-date" id="pedidoPhotoDate">14.03.2026</p>
+          </div>
+          <div class="thumb-strip">
+            <button type="button" class="thumb thumb-video active" data-pedido-pane="video">▶ vídeo (57s)</button>
+            <button type="button" class="thumb" data-pedido-img="media/photos/0314_pedido_mesa.jpg" data-cap="o pedido, o buquê e a aliança" data-date="14.03.2026">
+              <img src="media/photos/0314_pedido_mesa.jpg" alt="Mesa do pedido" loading="lazy" decoding="async" />
+            </button>
+            <button type="button" class="thumb" data-pedido-img="media/photos/0315_wa_alianca.jpg" data-cap="nossas mãos com a aliança" data-date="15.03.2026">
+              <img src="media/photos/0315_wa_alianca.jpg" alt="Aliança" loading="lazy" decoding="async" />
+            </button>
+            <button type="button" class="thumb" data-pedido-img="media/photos/0315_wa_carta_asafe.jpg" data-cap="a cartinha que escrevi pra você" data-date="14.03.2026">
+              <img src="media/photos/0315_wa_carta_asafe.jpg" alt="Carta do Asafe" loading="lazy" decoding="async" />
+            </button>
+            <button type="button" class="thumb" data-pedido-img="media/cartinhas/20261220_115423.jpg" data-cap="primeiro sim de nossas vida's" data-date="cartinha #01" data-note="Primeiro sim de nossas vida's. Te amo ♥ Ass: Mari">
+              <img src="media/cartinhas/20261220_115423.jpg" alt="Cartão Primeiro sim" loading="lazy" decoding="async" />
+            </button>
+          </div>
+        </div>
+      </div>
+      <div class="split-right">
+        <span class="chapter-kicker">capítulo 04 &bull; 14 de março de 2026</span>
+        <h2 class="scene-title">primeiro sim de nossas vidas</h2>
+        <p class="date-stamp">jantar dos vinhos vetados &bull; 02:51 “Amor, EU TE AMO”</p>
+        <p class="body-copy">
+          Aperte o <strong>play</strong> no vídeo ao lado (a música abaixa sozinha) para a gente reviver a noite em que eu vetei todos os vinhos (como bom metodista) e te pedi em namoro, prometendo construir a nossa família.
+        </p>
+        <blockquote class="hand-quote">
+          “Ele é nossa base, nosso centro! Como sou grata a Ele por permitir tudo isso.”
+        </blockquote>
+        <p class="micro-note">dê play para ouvir o áudio original (com ducking automático!)</p>
+      </div>
+    </section>
+
+    <!-- =================================================================
+         CAPÍTULO 5: 25 ANOS, FESTA SURPRESA & BALANÇO
+         ================================================================= -->
+    <section class="scene scene-split" data-scene="5" data-chapter="5" id="scene-5">
+      <div class="split-left">
+        <div class="media-switcher" id="festaSwitcher">
+          <div class="polaroid tilt-right active-pane" data-pane="photo" data-zoom-trigger>
+            <span class="washi washi-blush washi-top"></span>
+            <div class="pol-img-wrap">
+              <img src="media/photos/0523_25anos_olho.jpg" alt="Festa surpresa 25 anos" class="pol-img" id="festaPhotoImg" loading="lazy" decoding="async" />
+            </div>
+            <p class="pol-caption" id="festaPhotoCap">o melhor abraço dos meus 25 anos</p>
+            <p class="pol-date" id="festaPhotoDate">23.05.2026</p>
+          </div>
+          <div class="polaroid polaroid-video tilt-left" data-pane="video">
+            <span class="washi washi-sage washi-top"></span>
+            <div class="pol-video-wrap">
+              <video src="media/videos/balanco.mp4" playsinline webkit-playsinline controls preload="none" class="story-video" poster="media/posters/balanco.jpg"></video>
+            </div>
+            <p class="pol-caption">“que divertido!” ♥</p>
+            <p class="pol-date">24.05.2026 &bull; 9s</p>
+          </div>
+          <div class="thumb-strip thumb-wrap">
+            <button type="button" class="thumb active" data-festa-img="media/photos/0523_25anos_olho.jpg" data-cap="o melhor abraço dos meus 25 anos" data-date="23.05.2026">
+              <img src="media/photos/0523_25anos_olho.jpg" alt="Abraço" loading="lazy" decoding="async" />
+            </button>
+            <button type="button" class="thumb" data-festa-img="media/photos/0523_25anos_abraco.jpg" data-cap="balões de 25 e sorriso largo" data-date="23.05.2026">
+              <img src="media/photos/0523_25anos_abraco.jpg" alt="Balões 25" loading="lazy" decoding="async" />
+            </button>
+            <button type="button" class="thumb" data-festa-img="media/photos/0523_25anos_chao.jpg" data-cap="mãos dadas e gratidão nos 25 anos" data-date="23.05.2026">
+              <img src="media/photos/0523_25anos_chao.jpg" alt="Oração 25 anos" loading="lazy" decoding="async" />
+            </button>
+            <button type="button" class="thumb" data-festa-img="media/photos/0520_mcdonalds.jpg" data-cap="careta no McDonald's" data-date="20.05.2026">
+              <img src="media/photos/0520_mcdonalds.jpg" alt="McDonalds" loading="lazy" decoding="async" />
+            </button>
+            <button type="button" class="thumb" data-festa-img="media/photos/0411_luzes.jpg" data-cap="sob o varal de luzes" data-date="11.04.2026">
+              <img src="media/photos/0411_luzes.jpg" alt="Luzes" loading="lazy" decoding="async" />
+            </button>
+            <button type="button" class="thumb" data-festa-img="media/cartinhas/20261220_115524.jpg" data-cap="córtex pré-frontal 100% formado!" data-date="cartinha #02" data-note="Feliz aniversário, meu amor! Que nessa nova estação, com o córtex pré-frontal 100% formado, Jesus continue sendo o centro da sua vida e do seu coração. Te amo!">
+              <img src="media/cartinhas/20261220_115524.jpg" alt="Carta 25 anos" loading="lazy" decoding="async" />
+            </button>
+            <button type="button" class="thumb thumb-video" data-festa-pane="video">▶ balanço</button>
+          </div>
+        </div>
+      </div>
+      <div class="split-right">
+        <span class="chapter-kicker">capítulo 05 &bull; abril e maio</span>
+        <h2 class="scene-title">a nossa rotina que virou filme</h2>
+        <p class="date-stamp">abril e maio de 2026</p>
+        <p class="body-copy">
+          Veio a playlist <em>Wedding Mix</em>, a festa surpresa dos meus 25 anos unindo amigos e as nossas famílias, e a sua carta linda comemorando o meu <strong>“córtex pré-frontal 100% formado”</strong>.
+        </p>
+        <blockquote class="hand-quote">
+          “mas Deus foi bom e ainda fez as nossas famílias serem amigas.”
+        </blockquote>
+        <p class="micro-note">clique na cartinha (última foto) ou no vídeo do balanço</p>
+      </div>
+    </section>
+
+    <!-- =================================================================
+         CAPÍTULO 6: DIA DOS NAMORADOS & LIVRINHO "O COMEÇO DE NÓS" (EDIÇÃO 2D FIEL!)
+         ================================================================= -->
+    <section class="scene scene-split" data-scene="6" data-chapter="6" id="scene-6">
+      <div class="split-left">
+        <div class="flipbook-wrap">
+          <div class="polaroid polaroid-book" id="bookZoomCard">
+            <span class="washi washi-rose washi-top"></span>
+            <div class="sheet-2d-viewport" id="bookSheet2D" role="button" tabindex="0" aria-label="Abrir leitura em tela cheia"></div>
+            <p class="pol-caption" id="bookCaption">o começo de nós ♥ 2026: capa</p>
+            <div class="book-nav" id="bookNav">
+              <button type="button" class="book-btn" id="bookPrev" aria-label="Página anterior">‹</button>
+              <span class="book-page-ind" id="bookPageInd">1 / 15</span>
+              <button type="button" class="book-btn" id="bookNext" aria-label="Próxima página">›</button>
+            </div>
+          </div>
+          <div class="book-mode-tabs">
+            <button type="button" class="tab-pill active" data-item-mode="book">livrinho (15 págs)</button>
+            <button type="button" class="tab-pill" data-item-mode="verde">carta verde</button>
+            <button type="button" class="tab-pill" data-item-mode="motivos">5 motivos</button>
+            <button type="button" class="tab-pill" data-item-mode="kit">feito c/ amor</button>
+            <button type="button" class="tab-pill" data-item-mode="jantar">catedral</button>
+          </div>
+        </div>
+      </div>
+      <div class="split-right">
+        <span class="chapter-kicker">capítulo 06 &bull; jun/2026 &bull; edição 2d fiel</span>
+        <h2 class="scene-title">“o começo de nós”</h2>
+        <p class="date-stamp">1º Dia dos Namorados &bull; cores e detalhes originais</p>
+        <p class="body-copy" id="bookSideDesc">
+          Refizemos cada página em <strong>2D nítido</strong>, preservando as cores do papel, as anotações em rosa e laranja, o print colado e a foto real da capa, mas fácil de ler no iPhone.
+        </p>
+        <blockquote class="hand-quote" id="bookSideQuote">
+          “toque na página para abrir o modo leitura em tela cheia (e ainda dá pra ver a foto original quando quiser!).”
+        </blockquote>
+        <div class="book-cta-row">
+          <button type="button" class="btn-primary btn-sm" id="btnOpenReader">ler em tela cheia</button>
+          <button type="button" class="btn-soft" id="btnViewOrigPhoto">ver foto original</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================
+         CAPÍTULO 7: CINEMA, BATATA SORRISO & PIZZA (COMÉDIA ROMÂNTICA!)
+         ================================================================= -->
+    <section class="scene scene-split" data-scene="7" data-chapter="7" id="scene-7">
+      <div class="split-left">
+        <div class="media-switcher" id="funSwitcher">
+          <div class="polaroid polaroid-video tilt-left active-pane" data-pane="video">
+            <span class="washi washi-blush washi-top"></span>
+            <div class="pol-video-wrap">
+              <video src="media/videos/batata_sorriso.mp4" playsinline webkit-playsinline controls preload="none" class="story-video" id="funVideo" poster="media/posters/batata_sorriso.jpg"></video>
+            </div>
+            <p class="pol-caption" id="funVideoCap">“ele tá me julgando pela batata sorriso!”</p>
+            <p class="pol-date" id="funVideoDate">27.06.2026 &bull; 15s</p>
+          </div>
+          <div class="polaroid tilt-right" data-pane="photo" data-zoom-trigger>
+            <span class="washi washi-sage washi-top"></span>
+            <div class="pol-img-wrap">
+              <img src="media/photos/0727_cinema_beijo.jpg" alt="Cinema IMAX" class="pol-img" id="funPhotoImg" loading="lazy" decoding="async" />
+            </div>
+            <p class="pol-caption" id="funPhotoCap">beijinho nas poltronas do cinema</p>
+            <p class="pol-date" id="funPhotoDate">27.07.2026</p>
+          </div>
+          <div class="thumb-strip thumb-wrap">
+            <button type="button" class="thumb thumb-video active" data-fun-vid="media/videos/batata_sorriso.mp4" data-cap="“ele tá me julgando pela batata sorriso!”" data-date="27.06.2026 • 15s">▶ batata</button>
+            <button type="button" class="thumb thumb-video" data-fun-vid="media/videos/cinema.mp4" data-cap="“para de me gravar, tô de mal!”" data-date="27.06.2026 • 10s">▶ cinema</button>
+            <button type="button" class="thumb thumb-video" data-fun-vid="media/videos/sobremesa.mp4" data-cap="bugando o fogo da sobremesa kkkk" data-date="22.07.2026 • 12s">▶ fogo</button>
+            <button type="button" class="thumb thumb-video" data-fun-vid="media/videos/pizza_sofa.mp4" data-cap="saga da pizza de R$ 9,99 no sofá" data-date="24.07.2026 • 12s">▶ pizza</button>
+            <button type="button" class="thumb" data-fun-img="media/photos/0727_cinema_beijo.jpg" data-cap="beijinho nas poltronas do cinema" data-date="27.07.2026">
+              <img src="media/photos/0727_cinema_beijo.jpg" alt="Cinema beijo" loading="lazy" decoding="async" />
+            </button>
+            <button type="button" class="thumb" data-fun-img="media/photos/0718_julina.jpg" data-cap="nossa festa julina!" data-date="18.07.2026">
+              <img src="media/photos/0718_julina.jpg" alt="Festa julina" loading="lazy" decoding="async" />
+            </button>
+          </div>
+        </div>
+      </div>
+      <div class="split-right">
+        <span class="chapter-kicker">capítulo 07 &bull; junho e julho</span>
+        <h2 class="scene-title">batata sorriso, riso solto e “4 meses de casados”</h2>
+        <p class="date-stamp">junho e julho de 2026</p>
+        <p class="body-copy">
+          Com você, até esperar uma pizza de R$&nbsp;9,99 ou pedir combo kids vira a melhor cena do ano. Foi também no nosso 4º mês que você disse a melhor frase:
+        </p>
+        <blockquote class="hand-quote">
+          “nunca mais teremos 4 meses de namoro… mas teremos 4 meses de casados!”
+        </blockquote>
+        <p class="micro-note">escolha um dos 4 vídeos curtinhos acima (o áudio abaixa a música sozinho!)</p>
+      </div>
+    </section>
+
+    <!-- =================================================================
+         CAPÍTULO 8: CHILE, CHAVEIRO DOS 3 CORAÇÕES & INHOTIM
+         ================================================================= -->
+    <section class="scene scene-split" data-scene="8" data-chapter="8" id="scene-8">
+      <div class="split-left">
+        <div class="media-switcher" id="agoSwitcher">
+          <div class="polaroid tilt-left active-pane" data-pane="photo" data-zoom-trigger>
+            <span class="washi washi-slate washi-top"></span>
+            <div class="pol-img-wrap">
+              <img src="media/cartinhas/20261220_115350.jpg" alt="Cartinha do Chile e Chaveiro dos 3 corações" class="pol-img" id="agoPhotoImg" loading="lazy" decoding="async" />
+            </div>
+            <p class="pol-caption" id="agoPhotoCap">o chaveiro dos 3 corações: você, eu e Jesus ♥</p>
+            <p class="pol-date" id="agoPhotoDate">agosto 2026 &bull; Chile</p>
+          </div>
+          <div class="polaroid polaroid-video tilt-right" data-pane="video">
+            <span class="washi washi-sage washi-top"></span>
+            <div class="pol-video-wrap">
+              <video src="media/videos/inhotim_grama.mp4" playsinline webkit-playsinline controls preload="none" class="story-video" id="agoVideo" poster="media/posters/inhotim_grama.jpg"></video>
+            </div>
+            <p class="pol-caption" id="agoVideoCap">“tô amando! conectando com a natureza.”</p>
+            <p class="pol-date" id="agoVideoDate">15.08.2026 &bull; Inhotim</p>
+          </div>
+          <div class="thumb-strip thumb-wrap">
+            <button type="button" class="thumb active" data-ago-img="media/cartinhas/20261220_115350.jpg" data-cap="o chaveiro dos 3 corações: você, eu e Jesus ♥" data-date="agosto 2026 • Chile" data-note="Mari, Asafe e o elo entre nós: Jesus. Obrigado pelo chaveiro e pela cartinha linda lá do Chile!">
+              <img src="media/cartinhas/20261220_115350.jpg" alt="Chaveiro Chile" loading="lazy" decoding="async" />
+            </button>
+            <button type="button" class="thumb" data-ago-img="media/photos/0802_aeroporto.jpg" data-cap="04:09 da manhã rumo ao aeroporto" data-date="02.08.2026">
+              <img src="media/photos/0802_aeroporto.jpg" alt="Aeroporto" loading="lazy" decoding="async" />
+            </button>
+            <button type="button" class="thumb" data-ago-img="media/photos/0815_5meses.jpg" data-cap="5 meses de namoro ao sol!" data-date="15.08.2026">
+              <img src="media/photos/0815_5meses.jpg" alt="5 meses" loading="lazy" decoding="async" />
+            </button>
+            <button type="button" class="thumb" data-ago-img="media/photos/0816_inhotim_noite.jpg" data-cap="noite perfeita pós-Inhotim" data-date="16.08.2026">
+              <img src="media/photos/0816_inhotim_noite.jpg" alt="Inhotim noite" loading="lazy" decoding="async" />
+            </button>
+            <button type="button" class="thumb" data-ago-img="media/cartinhas/20261220_115309.jpg" data-cap="mapa de Inhotim (item #9)" data-date="agosto 2026">
+              <img src="media/cartinhas/20261220_115309.jpg" alt="Mapa Inhotim" loading="lazy" decoding="async" />
+            </button>
+            <button type="button" class="thumb" data-ago-img="media/cartinhas/20261220_120000.jpg" data-cap="quati verde + lápis de Inhotim" data-date="agosto 2026">
+              <img src="media/cartinhas/20261220_120000.jpg" alt="Quati Inhotim" loading="lazy" decoding="async" />
+            </button>
+            <button type="button" class="thumb thumb-video" data-ago-vid="media/videos/inhotim_grama.mp4" data-cap="“tô amando! conectando com a natureza.”" data-date="15.08.2026 • 11s">▶ grama</button>
+            <button type="button" class="thumb thumb-video" data-ago-vid="media/videos/inhotim_galeria.mp4" data-cap="prontos para mais uma galeria!" data-date="15.08.2026 • 8s">▶ galeria</button>
+          </div>
+        </div>
+      </div>
+      <div class="split-right">
+        <span class="chapter-kicker">capítulo 08 &bull; agosto de 2026</span>
+        <h2 class="scene-title">três corações, um só elo e Inhotim</h2>
+        <p class="date-stamp">viagem ao Chile &bull; 5 meses &bull; Inhotim</p>
+        <p class="body-copy">
+          Você voltou do Chile com o <strong>chaveiro dos três corações</strong>: você, eu e o nosso elo, <strong>Jesus</strong>. E logo depois vivemos o nosso passeio inesquecível em <strong>Inhotim</strong>: piquenique na grama, galerias, Paulo Nazareth e um dos melhores dias do nosso ano.
+        </p>
+        <blockquote class="hand-quote">
+          “você é a exata expressão da bondade de Deus, e você é lugar de paz e aconchego.”
+        </blockquote>
+      </div>
+    </section>
+
+    <!-- =================================================================
+         CAPÍTULO 9: MEIO ANO, CARTA ABERTA & CANETÃO ROSA CHOQUE
+         ================================================================= -->
+    <section class="scene scene-split" data-scene="9" data-chapter="9" id="scene-9">
+      <div class="split-left">
+        <div class="polaroid-stage" data-gallery="g9">
+          <div class="polaroid tilt-right" data-zoom-trigger>
+            <span class="washi washi-rose washi-top"></span>
+            <div class="pol-img-wrap">
+              <img src="media/photos/1024_canetao_rosa.jpg" alt="Mari sorrindo com caneta gigante de pelúcia rosa choque" class="pol-img" loading="lazy" decoding="async" />
+            </div>
+            <p class="pol-caption">eu fazendo gracinha e comprando o rosa mais choque do shopping</p>
+            <p class="pol-date">24.10.2026</p>
+          </div>
+          <div class="thumb-strip thumb-wrap">
+            <button type="button" class="thumb active" data-src="media/photos/1024_canetao_rosa.jpg" data-cap="eu fazendo gracinha e comprando o rosa mais choque do shopping" data-date="24.10.2026">
+              <img src="media/photos/1024_canetao_rosa.jpg" alt="Canetão rosa" loading="lazy" decoding="async" />
+            </button>
+            <button type="button" class="thumb" data-src="media/photos/0913_6meses.jpg" data-cap="meio ano juntos!" data-date="13.09.2026">
+              <img src="media/photos/0913_6meses.jpg" alt="6 meses" loading="lazy" decoding="async" />
+            </button>
+            <button type="button" class="thumb" data-src="media/photos/0905_beijo.jpg" data-cap="um beijinho bem pertinho" data-date="05.09.2026">
+              <img src="media/photos/0905_beijo.jpg" alt="Beijo" loading="lazy" decoding="async" />
+            </button>
+            <button type="button" class="thumb" data-src="media/cartinhas/20261220_115406.jpg" data-cap="carta aberta ao Asafe (completa)" data-date="20.09.2026">
+              <img src="media/cartinhas/20261220_115406.jpg" alt="Carta aberta" loading="lazy" decoding="async" />
+            </button>
+            <button type="button" class="thumb" data-src="media/cartinhas/20261220_115409.jpg" data-cap="carta aberta + seu desenho nosso" data-date="20.09.2026">
+              <img src="media/cartinhas/20261220_115409.jpg" alt="Carta com desenho" loading="lazy" decoding="async" />
+            </button>
+            <button type="button" class="thumb" data-src="media/photos/1025_selfie_casa.jpg" data-cap="domingo leve em casa" data-date="25.10.2026">
+              <img src="media/photos/1025_selfie_casa.jpg" alt="Casa outubro" loading="lazy" decoding="async" />
+            </button>
+          </div>
+        </div>
+      </div>
+      <div class="split-right">
+        <span class="chapter-kicker">capítulo 09 &bull; setembro e outubro</span>
+        <h2 class="scene-title">meio ano, carta aberta e um canetão rosa choque</h2>
+        <p class="date-stamp">setembro e outubro de 2026</p>
+        <p class="body-copy">
+          Completamos 6 meses de paz e perdão, ganhei uma <strong>“Carta aberta ao Asafe”</strong> desenhada à mão em 20/09… e claro que não podia faltar eu fazendo gracinha no shopping para te arrancar esse sorriso gigante!
+        </p>
+        <blockquote class="hand-quote">
+          “é você quem me dá ânimo, que aquece meu coração, que traz cor aos meus dias.”
+        </blockquote>
+      </div>
+    </section>
+
+    <!-- =================================================================
+         CAPÍTULO 10: 21 ANOS, PARCERIA & 9 MESES
+         ================================================================= -->
+    <section class="scene scene-split" data-scene="10" data-chapter="10" id="scene-10">
+      <div class="split-left">
+        <div class="media-switcher" id="novSwitcher">
+          <div class="polaroid polaroid-video tilt-left active-pane" data-pane="video">
+            <span class="washi washi-sage washi-top"></span>
+            <div class="pol-video-wrap">
+              <video src="media/videos/cursinho_obrigada.mp4" playsinline webkit-playsinline controls preload="none" class="story-video" id="novVideo" poster="media/posters/cursinho_obrigada.jpg"></video>
+            </div>
+            <p class="pol-caption" id="novVideoCap">“ter alguém que é parceiro, tá ali comigo…”</p>
+            <p class="pol-date" id="novVideoDate">07.11.2026 &bull; 27s</p>
+          </div>
+          <div class="polaroid tilt-right" data-pane="photo" data-zoom-trigger>
+            <span class="washi washi-blush washi-top"></span>
+            <div class="pol-img-wrap">
+              <img src="media/photos/1214_9meses.jpg" alt="Jantar de 9 meses" class="pol-img" id="novPhotoImg" loading="lazy" decoding="async" />
+            </div>
+            <p class="pol-caption" id="novPhotoCap">comemorando nossos 9 meses!</p>
+            <p class="pol-date" id="novPhotoDate">14.12.2026</p>
+          </div>
+          <div class="thumb-strip thumb-wrap">
+            <button type="button" class="thumb thumb-video active" data-nov-vid="media/videos/cursinho_obrigada.mp4" data-cap="“ter alguém que é parceiro, tá ali comigo…”" data-date="07.11.2026 • 27s">▶ parceria</button>
+            <button type="button" class="thumb thumb-video" data-nov-vid="media/videos/nove_meses.mp4" data-cap="feliz 9 meses juntos!" data-date="14.12.2026 • 12s">▶ 9 meses</button>
+            <button type="button" class="thumb" data-nov-img="media/photos/1101_21anos.jpg" data-cap="semana dos seus 21 anos!" data-date="01.11.2026">
+              <img src="media/photos/1101_21anos.jpg" alt="21 anos" loading="lazy" decoding="async" />
+            </button>
+            <button type="button" class="thumb" data-nov-img="media/photos/1130_selfie.jpg" data-cap="leveza de fim de novembro" data-date="30.11.2026">
+              <img src="media/photos/1130_selfie.jpg" alt="Novembro" loading="lazy" decoding="async" />
+            </button>
+            <button type="button" class="thumb" data-nov-img="media/photos/1213_natal.jpg" data-cap="luzes de Natal!" data-date="13.12.2026">
+              <img src="media/photos/1213_natal.jpg" alt="Natal" loading="lazy" decoding="async" />
+            </button>
+            <button type="button" class="thumb" data-nov-img="media/photos/1214_9meses.jpg" data-cap="comemorando nossos 9 meses!" data-date="14.12.2026">
+              <img src="media/photos/1214_9meses.jpg" alt="9 meses foto" loading="lazy" decoding="async" />
+            </button>
+          </div>
+        </div>
+      </div>
+      <div class="split-right">
+        <span class="chapter-kicker">capítulo 10 &bull; novembro e dezembro</span>
+        <h2 class="scene-title">parceria de verdade e 9 meses juntos</h2>
+        <p class="date-stamp">novembro e dezembro de 2026</p>
+        <p class="body-copy">
+          Celebramos seus 21 anos, eu torci de perto por cada página estudada da minha futura médica, e minha mãe, que já te chamava de <strong>norinha</strong> há tempos, cada vez mais fã da nossa história.
+        </p>
+        <blockquote class="hand-quote">
+          “99,99999% eh coisa boa, amorzinho.”
+        </blockquote>
+      </div>
+    </section>
+
+    <!-- =================================================================
+         CAPÍTULO 11: NOSSA RETROSPECTIVA 2026 EM NÚMEROS
+         ================================================================= -->
+    <section class="scene scene-wrapped" data-scene="11" data-chapter="11" id="scene-11">
+      <div class="wrapped-wrap">
+        <span class="chapter-kicker">capítulo 11 &bull; nosso ano em números</span>
+        <h2 class="scene-title">uma página do caderno só de estatísticas reais</h2>
+        <div class="stat-grid">
+          <div class="stat-card">
+            <span class="stat-num" data-count="61932">0</span>
+            <span class="stat-lbl">mensagens trocadas</span>
+            <span class="stat-sub">57.280 WA + 4.652 IG</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-num" data-count="365">0</span>
+            <span class="stat-lbl">dias conversando</span>
+            <span class="stat-sub">todos os dias do nosso ano</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-num" data-count="3084">0</span>
+            <span class="stat-lbl">áudios enviados</span>
+            <span class="stat-sub">quase um podcast</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-num" data-count="1038">0</span>
+            <span class="stat-lbl">fotos reunidas</span>
+            <span class="stat-sub">chat + galeria + cartinhas</span>
+          </div>
+          <div class="stat-card stat-rose">
+            <span class="stat-num" data-count="5224">0</span>
+            <span class="stat-lbl">vezes “kkkk”</span>
+            <span class="stat-sub">e 5.185 vezes “amor”</span>
+          </div>
+          <div class="stat-card stat-sage">
+            <span class="stat-num" data-count="732">0</span>
+            <span class="stat-lbl">“te amo”</span>
+            <span class="stat-sub">e incontáveis orações juntos</span>
+          </div>
+        </div>
+        <p class="wrapped-footer">
+          365 dias de amor, riso, parceria e fé ♥
+        </p>
+      </div>
+    </section>
+
+    <!-- =================================================================
+         CAPÍTULO 12: EPÍLOGO — QUE VENHA MAIS UM ANO COMPLETO INTEIRO COM VC
+         ================================================================= -->
+    <section class="scene scene-split scene-finale" data-scene="12" data-chapter="12" id="scene-12">
+      <div class="split-left">
+        <div class="polaroid tilt-left" data-zoom-trigger>
+          <span class="washi washi-rose washi-top"></span>
+          <div class="pol-img-wrap">
+            <img src="media/photos/1220_primeiro_sim.jpg" alt="Foto impressa do primeiro encontro sobre o cartão Primeiro sim de nossas vida's" class="pol-img" loading="lazy" decoding="async" />
+          </div>
+          <p class="pol-caption">primeiro sim de nossas vida's ♥</p>
+          <p class="pol-date">20.12.2025 a 20.12.2026</p>
+        </div>
+      </div>
+      <div class="split-right finale-right">
+        <span class="chapter-kicker">epílogo &bull; para a vida inteira</span>
+        <p class="body-copy finale-intro">
+          A gente ainda tem muitos livros, cafés, jantares, cinemas, piqueniques, viagens novas, passeios como Inhotim e uma história inteira escrita sob a graça de Jesus.
+        </p>
+        <h2 class="finale-promise">Que venha mais um ano completo inteiro com vc.</h2>
+        <p class="hand-quote finale-sign">com todo o meu amor, Asafe ♥</p>
+        <div class="finale-actions">
+          <button type="button" class="btn-primary" id="btnReplay">rever nossa história ↺</button>
+          <a
+            href="https://open.spotify.com/playlist/37i9dQZF1EIgiz8Fu77U50?si=gIq4qBJjT-2gJwnBweEHxQ"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn-spotify"
+            id="btnSpotifyPlaylist"
+          >♫ nossa playlist no Spotify ↗</a>
+          <button type="button" class="btn-soft" id="btnBackCover">voltar para a capa</button>
+        </div>
+        <div class="finale-toc" aria-label="Mini sumário dos capítulos">
+          <span class="finale-toc-title">sumário: ir direto para um capítulo</span>
+          <div class="finale-toc-grid">
+            <button type="button" class="toc-chip" data-goto="1"><span>01</span> o começo</button>
+            <button type="button" class="toc-chip" data-goto="2"><span>02</span> 1º encontro</button>
+            <button type="button" class="toc-chip" data-goto="3"><span>03</span> tempo de Deus</button>
+            <button type="button" class="toc-chip" data-goto="4"><span>04</span> o pedido</button>
+            <button type="button" class="toc-chip" data-goto="5"><span>05</span> rotina &amp; 25 anos</button>
+            <button type="button" class="toc-chip" data-goto="6"><span>06</span> livrinho 2D</button>
+            <button type="button" class="toc-chip" data-goto="7"><span>07</span> batata sorriso</button>
+            <button type="button" class="toc-chip" data-goto="8"><span>08</span> Inhotim &amp; elo</button>
+            <button type="button" class="toc-chip" data-goto="9"><span>09</span> meio ano &amp; canetão</button>
+            <button type="button" class="toc-chip" data-goto="10"><span>10</span> 9 meses</button>
+            <button type="button" class="toc-chip" data-goto="11"><span>11</span> em números</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Floating Bottom Controls Bar (hidden on Cover & Rotate screens) -->
+  <nav class="nav-dock hidden" id="navDock" aria-label="Navegação da história">
+    <button type="button" class="dock-btn" id="btnPrev" aria-label="Cena anterior">←</button>
+    <div class="voice-player" id="voicePlayer">
+      <button type="button" class="voice-play-btn" id="btnVoiceToggle" title="Pausar/continuar narração" aria-label="Pausar ou ouvir narração">
+        <span class="voice-dot" aria-hidden="true"></span>
+        <span id="voicePlayIcon" aria-hidden="true">▶</span>
+      </button>
+      <div class="voice-track-wrap">
+        <input type="range" class="voice-scrub" id="voiceScrub" min="0" max="1000" value="0" aria-label="Progresso da narração" />
+      </div>
+      <button type="button" class="dock-icon-btn dock-music-btn" id="btnToggleMusic" title="Ligar/mutar música de fundo" aria-label="Ligar ou mutar música de fundo">
+        <span id="musicIcon" aria-hidden="true">♫</span>
+        <span class="dock-lbl" id="musicStatusLbl">música</span>
+      </button>
+    </div>
+    <button type="button" class="dock-btn dock-btn-next" id="btnNext" aria-label="Próxima cena">
+      <span class="next-txt">próxima</span> →
+    </button>
+  </nav>
+
+  <!-- Fullscreen Lightbox Modal for zooming Polaroids, Letters & Flipbook pages -->
+  <div class="lightbox hidden" id="lightbox" role="dialog" aria-modal="true" aria-label="Visualizador ampliado">
+    <button type="button" class="lb-close" id="lbClose" aria-label="Fechar">✕</button>
+    <div class="lb-content">
+      <img src="" alt="" id="lbImg" class="lb-img" />
+      <div class="lb-meta">
+        <p class="lb-caption" id="lbCaption"></p>
+        <p class="lb-date" id="lbDate"></p>
+        <p class="lb-note hidden" id="lbNote"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Fullscreen 2D Letter / Booklet Reader Modal -->
+  <div class="reader-modal hidden" id="readerModal" role="dialog" aria-modal="true" aria-label="Leitura 2D em tela cheia">
+    <div class="reader-topbar">
+      <button type="button" class="reader-pill" id="readerOrigBtn">ver foto original</button>
+      <span class="reader-title" id="readerTitle">o começo de nós</span>
+      <button type="button" class="reader-close" id="readerClose" aria-label="Fechar leitura">✕</button>
+    </div>
+    <div class="reader-scroll" id="readerScroll">
+      <div class="reader-sheet-holder" id="readerSheetHolder"></div>
+    </div>
+    <div class="reader-footer" id="readerFooter">
+      <button type="button" class="book-btn" id="readerPrev" aria-label="Página anterior">‹</button>
+      <span class="reader-ind" id="readerInd">1 / 15</span>
+      <button type="button" class="book-btn" id="readerNext" aria-label="Próxima página">›</button>
+    </div>
+  </div>
+
+  <!-- Easter Egg Secret Modal & Subtle Toast -->
+  <div class="ee-modal hidden" id="eeModal" role="dialog" aria-modal="true" aria-label="Segredo descoberto">
+    <div class="ee-card ee-theme-cream" id="eeCard">
+      <button type="button" class="ee-close" id="eeClose" aria-label="Fechar segredo">✕</button>
+      <span class="ee-kicker" id="eeKicker">segredo descoberto</span>
+      <h3 class="ee-title" id="eeTitle"></h3>
+      <div class="ee-body" id="eeBody"></div>
+    </div>
+  </div>
+  <div class="ee-toast hidden" id="eeToast" aria-live="polite"></div>
+
+  <!-- Hidden audio elements controlled via Web Audio API GainNode for iPhone Safari ducking -->
+  <audio id="bgMusicEl" src="audio/trilha.mp3" loop preload="auto" playsinline></audio>
+  <audio id="voiceEl" preload="auto" playsinline></audio>
+
+  <script src="book2d.js"></script>
+  <script src="preloader.js"></script>
+  <script src="app.js"></script>
+  <script src="easter-eggs.js"></script>
+</body>
+</html>
