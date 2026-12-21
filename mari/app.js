@@ -144,6 +144,13 @@
     });
   }
 
+  function stopBgMusic() {
+    bgMusicEl.pause();
+    try { bgMusicEl.currentTime = 0; } catch {}
+    updateMusicDuck();
+    syncMusicUI();
+  }
+
   bgMusicEl.addEventListener("canplay", () => {
     musicAvailable = true;
     syncMusicUI();
@@ -368,6 +375,7 @@
       topBar.classList.add("hidden");
       navDock.classList.add("hidden");
       stopVoice();
+      stopBgMusic();
     } else {
       const ch = Number(id);
       currentChapter = Math.max(1, Math.min(TOTAL_CHAPTERS, ch));
@@ -455,8 +463,8 @@
     } else {
       narrationEnabled = false;
       musicEnabled = false;
-      bgMusicEl.pause();
       bgMusicEl.muted = true;
+      stopBgMusic();
       stopVoice();
       syncNarrationModeUI();
       syncMusicUI();
