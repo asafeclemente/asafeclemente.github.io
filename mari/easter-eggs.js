@@ -13,51 +13,59 @@
   const SECRETS = [
     {
       id: "verso",
+      chapter: 0,
       name: "Verso Secreto do Porta-Retrato",
       where: "Capa",
-      hint: "clica duas vezes no porta-retrato da capa…",
+      hint: "<strong>Toque 2×</strong> em qualquer parte do porta-retrato da capa para virar ele.",
     },
     {
       id: "visto",
+      chapter: 1,
       name: "Visto Azul Só Pra Você",
       where: "Cap. 01",
-      hint: "alguém desativou o visto no WhatsApp…",
-    },
-    {
-      id: "batata",
-      name: "Chuva de Batata Sorriso",
-      where: "Cap. 07",
-      hint: "quem pediu Combo Kids merece aplausos",
-    },
-    {
-      id: "enem",
-      name: "Recurso ENEM: Nota 1000!",
-      where: "Cap. 06",
-      hint: "-40 pontos numa redação do ENEM?",
-    },
-    {
-      id: "ladob",
-      name: "Lado B das Estatísticas",
-      where: "Cap. 11",
-      hint: "segure num número pra virar a página",
-    },
-    {
-      id: "coracoes",
-      name: "Os Três Corações Acesos",
-      where: "Cap. 08",
-      hint: "toque 3 vezes nos três corações…",
+      hint: "Abra a aba <strong>whatsapp • 27/12</strong> e <strong>toque 1×</strong> na mensagem <em>“VC TEM VISTO DESATIVADO?”</em> ou em <em>“asafinho”</em>.",
     },
     {
       id: "bastidores",
+      chapter: 3,
       name: "Bastidores Proibidos de Março",
       where: "Cap. 03",
-      hint: "segure um pouquinho em cima das 27 horas",
+      hint: "<strong>Segure o dedo</strong> em cima de <strong>“27 horas”</strong> no texto (ou <strong>toque 5×</strong> na fitinha verde acima da foto).",
+    },
+    {
+      id: "enem",
+      chapter: 6,
+      name: "Recurso ENEM: Nota 1000!",
+      where: "Cap. 06",
+      hint: "No livrinho, avance até a <strong>página 8 (10 / 15)</strong> e <strong>toque 1×</strong> na nota <strong>“-40 pontos”</strong> (no fim da página, na legenda abaixo ou numa palavra com caixinha laranja).",
+    },
+    {
+      id: "batata",
+      chapter: 7,
+      name: "Chuva de Batata Sorriso",
+      where: "Cap. 07",
+      hint: "<strong>Toque 3× seguidas</strong> no <strong>título</strong> do capítulo (ou na legenda embaixo da foto/vídeo).",
+    },
+    {
+      id: "coracoes",
+      chapter: 8,
+      name: "Os Três Corações Acesos",
+      where: "Cap. 08",
+      hint: "<strong>Toque 3× seguidas</strong> no <strong>título</strong> do capítulo (ou <strong>segure o dedo</strong> em cima da foto).",
+    },
+    {
+      id: "ladob",
+      chapter: 11,
+      name: "Lado B das Estatísticas",
+      where: "Cap. 11",
+      hint: "<strong>Segure o dedo</strong> (ou <strong>toque 3×</strong>) no card do número <strong>5.224</strong> ou <strong>365</strong> para virar as estatísticas.",
     },
     {
       id: "campainha",
+      chapter: null,
       name: "A Campainha do Vizinho",
-      where: "Topo",
-      hint: "bata 5 vezes no coração… só cuidado pra não tocar no vizinho!",
+      where: "Topo (qualquer cap.)",
+      hint: "<strong>Toque 5× seguidas</strong> em <strong>“♥ nossa história”</strong> lá no canto superior esquerdo.",
     },
   ];
 
@@ -75,6 +83,34 @@
   const toastEl = document.getElementById("eeToast");
 
   let toastTimer = null;
+  let currentSceneChapter = 0;
+  let openedHintInCurrentScene = false;
+  let pulseResetTimer = null;
+
+  function getPendingSecretForChapter(ch) {
+    if (ch < 1) return null;
+    const direct = SECRETS.find((s) => s.chapter === ch && !unlocked.has(s.id));
+    if (direct) return direct;
+    if (ch === 12 && !unlocked.has("campainha")) {
+      return SECRETS.find((s) => s.id === "campainha") || null;
+    }
+    return null;
+  }
+
+  function syncHintPulse() {
+    if (!trackerBtn) return;
+    const shouldPulse =
+      currentSceneChapter >= 1 &&
+      !openedHintInCurrentScene &&
+      Boolean(getPendingSecretForChapter(currentSceneChapter));
+    trackerBtn.classList.toggle("is-hint-pulse", shouldPulse);
+  }
+
+  function onSceneChange(chapter) {
+    currentSceneChapter = Number(chapter) || 0;
+    openedHintInCurrentScene = false;
+    syncHintPulse();
+  }
 
   // -------------------------------------------------------------------
   // Persistence & Tracker
@@ -99,17 +135,20 @@
 
   function updateTrackerUI(pulse) {
     if (!trackerBtn) return;
-    if (unlocked.size === 0) {
-      trackerBtn.classList.add("hidden");
-      return;
-    }
     trackerBtn.classList.remove("hidden");
     trackerBtn.textContent = unlocked.size === TOTAL ? `♥ ${TOTAL}/${TOTAL}` : `✨ ${unlocked.size}/${TOTAL}`;
     trackerBtn.classList.toggle("is-complete", unlocked.size === TOTAL);
     if (pulse) {
-      trackerBtn.classList.remove("is-pulsing");
+      trackerBtn.classList.remove("is-hint-pulse", "is-pulsing");
       void trackerBtn.offsetWidth;
       trackerBtn.classList.add("is-pulsing");
+      if (pulseResetTimer) clearTimeout(pulseResetTimer);
+      pulseResetTimer = setTimeout(() => {
+        trackerBtn.classList.remove("is-pulsing");
+        syncHintPulse();
+      }, 680);
+    } else {
+      syncHintPulse();
     }
   }
 
@@ -167,9 +206,21 @@
   }
 
   function openTrackerNotebook() {
+    openedHintInCurrentScene = true;
+    syncHintPulse();
+
     const doneCount = unlocked.size;
+    const currentPending = getPendingSecretForChapter(currentSceneChapter);
+    const currentHintCard = currentPending
+      ? `<div class="ee-current-hint">
+          <span class="ee-current-hint-badge">✨ pista deste capítulo (${currentPending.where})</span>
+          <p>${currentPending.hint}</p>
+        </div>`
+      : "";
+
     const rows = SECRETS.map((s) => {
       const found = unlocked.has(s.id);
+      const isCurrent = Boolean(currentPending && currentPending.id === s.id);
       return found
         ? `<li class="ee-list-item is-found">
             <span class="ee-check">✓</span>
@@ -179,7 +230,7 @@
             </div>
             <button type="button" class="ee-review-btn" data-ee-replay="${s.id}">rever</button>
           </li>`
-        : `<li class="ee-list-item is-locked">
+        : `<li class="ee-list-item is-locked${isCurrent ? " is-current" : ""}">
             <span class="ee-check">?</span>
             <div class="ee-item-txt">
               <strong>${s.where}</strong>
@@ -194,9 +245,9 @@
 
     openModal({
       kicker: `caderninho de segredos • ${doneCount}/${TOTAL}`,
-      title: doneCount === TOTAL ? "você achou todos os segredos!" : "segredos escondidos por aqui",
+      title: doneCount === TOTAL ? "você achou todos os segredos!" : "pistas dos segredos",
       theme: doneCount === TOTAL ? "gold" : "cream",
-      bodyHtml: `${badge}<ul class="ee-list">${rows}</ul>`,
+      bodyHtml: `${badge}${currentHintCard}<ul class="ee-list">${rows}</ul>`,
     });
 
     modalBody.querySelectorAll("[data-ee-replay]").forEach((btn) => {
@@ -421,7 +472,7 @@
         <p class="ee-text ee-strike-line"><span class="ee-strike">-40 pontos na competência 4 do ENEM</span></p>
         <div class="ee-stamp ee-stamp-green">NOTA 1000 ✓</div>
         <p class="ee-text">
-          Recurso deferido pelo <strong>Prof. Asafe</strong> (Kumon de Matemática &amp; Português): <strong>+40 pontos extras</strong> por excesso de fofura.
+          Recurso deferido pelo <strong>Prof. Asafe</strong>, honrando os 10 anos de Kumon da Mariprof: <strong>+40 pontos extras</strong> por excesso de fofura.
         </p>
         <p class="ee-quote">“Aprovada com louvor em Medicina e no meu coração.”</p>
       `,
@@ -434,10 +485,21 @@
     if (!holder) return;
     holder.addEventListener("click", (e) => {
       if (e.target.closest(".enem-footnote") || e.target.closest(".box-orange")) {
-        e.stopPropagation();
+        e.preventDefault();
+        e.stopImmediatePropagation();
         triggerEnem();
       }
     }, true);
+  });
+
+  ["bookCaption", "readerTitle"].forEach((id) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.addEventListener("click", () => {
+      if (el.textContent && el.textContent.includes("-40")) {
+        triggerEnem();
+      }
+    });
   });
 
   // -------------------------------------------------------------------
@@ -574,7 +636,7 @@
         <p class="ee-text">
           Aviso importante antes de sair apertando botões: <strong>confira se é o elevador e não a campainha do vizinho!</strong> 😂
         </p>
-        <p class="ee-quote">“A memória mais fresquinha do nosso 1º ano. Obrigado por rir comigo até nos detalhes, minha maritaca favoritinha!”</p>
+        <p class="ee-quote">“A memória mais fresquinha do nosso 1º ano. Obrigado por rir comigo até nos detalhes, minha pessoa favorita!”</p>
       `,
     });
     unlock("campainha");
@@ -582,12 +644,15 @@
 
   onMultiTap(document.querySelector("#topBar .top-brand"), 5, 1700, triggerCampainha, { stopProp: true });
 
-  // Init tracker if user already unlocked secrets in a previous visit
+  // Init tracker and sync with whichever scene is already active (e.g. ?scene=1)
+  const initialActiveScene = document.querySelector(".scene.active");
+  currentSceneChapter = Number(initialActiveScene?.dataset?.chapter || 0);
   updateTrackerUI(false);
 
   window.StoryEasterEggs = {
     closeModal,
     openTrackerNotebook,
+    onSceneChange,
     getUnlocked: () => Array.from(unlocked),
   };
 })();

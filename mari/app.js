@@ -439,6 +439,10 @@
       targetEl.classList.add("active");
       if (currentChapter >= 1) startSlideshowForScene(targetEl);
     }
+
+    if (window.StoryEasterEggs && typeof window.StoryEasterEggs.onSceneChange === "function") {
+      window.StoryEasterEggs.onSceneChange(currentChapter);
+    }
   }
 
   // Cover transition straight into Chapter 1 (vertical-first, no rotate screen)
