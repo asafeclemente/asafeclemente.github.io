@@ -597,8 +597,8 @@ body {
   pointer-events: none;
 }
 
-@media (min-width: 900px) and (min-height: 540px) {
-  .frame-3d-scene { width: min(44vw, 460px); }
+@media (min-width: 768px) and (min-height: 450px) {
+  .frame-3d-scene { width: min(43vw, 440px, calc((100dvh - 100px) * 1.38)); }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -729,11 +729,16 @@ body {
   opacity: 0.95;
 }
 
-@media (min-width: 900px) and (min-height: 540px) {
+@media (min-width: 768px) and (min-height: 450px) {
   .cover-card {
     flex-direction: row;
     text-align: left;
-    gap: 36px;
+    gap: clamp(20px, 3.6vw, 40px);
+    max-width: 960px;
+  }
+  .cover-copy {
+    flex: 1;
+    min-width: 0;
   }
   .cover-actions {
     align-items: flex-start;
@@ -790,7 +795,7 @@ body {
   align-items: center;
 }
 
-@media (min-width: 900px) and (min-height: 540px) {
+@media (min-width: 768px) and (min-height: 450px) {
   .scene-split {
     flex-direction: row;
     align-items: center;
@@ -815,8 +820,9 @@ body {
   .polaroid-stage, .media-switcher, .flipbook-wrap {
     max-width: 360px;
   }
-  .pol-img-wrap { height: min(56dvh, 380px); }
-  .pol-video-wrap { height: min(58dvh, 420px); }
+  .pol-img-wrap { height: min(52dvh, 360px); }
+  .pol-video-wrap { height: min(54dvh, 380px); }
+  .sheet-2d-viewport { height: min(50dvh, 340px); }
 }
 
 /* =====================================================================
