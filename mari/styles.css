@@ -648,7 +648,7 @@ body {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 10px;
+  gap: 9px;
   width: 100%;
 }
 
@@ -680,6 +680,36 @@ body {
   font-weight: 400;
   font-size: 12px;
   color: var(--ink-soft);
+}
+
+.btn-locked-cover {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  border: 1px dashed rgba(102, 84, 77, 0.36);
+  border-radius: 999px;
+  padding: 9px 18px;
+  font-family: var(--f-sans);
+  font-weight: 600;
+  font-size: 13px;
+  color: var(--ink-soft);
+  background: rgba(242, 233, 223, 0.72);
+  opacity: 0.74;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+.btn-locked-badge {
+  font-family: var(--f-type);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--ink-soft);
+  background: rgba(102, 84, 77, 0.13);
+  padding: 2px 8px;
+  border-radius: 999px;
 }
 
 .icon-inline { color: var(--rose); font-weight: 700; margin-right: 4px; }
