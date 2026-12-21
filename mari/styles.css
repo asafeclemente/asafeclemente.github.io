@@ -1,6 +1,6 @@
 /* =====================================================================
    NOSSA HISTÓRIA — Diário Afetivo / Scrapbook & Polaroids
-   Otimizado para iPhone Safari em modo paisagem (100dvh + safe-area)
+   Otimizado para iPhone Safari na vertical (100dvh + safe-area)
    ===================================================================== */
 
 :root {
@@ -178,8 +178,8 @@ body {
   transform: translateY(0) scale(1);
 }
 
-/* Cover & Rotate bypass top/bottom bars */
-.scene-cover, .scene-rotate {
+/* Cover bypasses top/bottom bars */
+.scene-cover {
   padding:
     max(16px, env(safe-area-inset-top))
     max(18px, env(safe-area-inset-right))
@@ -367,7 +367,7 @@ body {
 
 .pol-img-wrap {
   width: 100%;
-  height: min(56dvh, 270px);
+  height: min(44dvh, 360px);
   border-radius: 2px;
   overflow: hidden;
   background: #EFE7DC;
@@ -385,7 +385,7 @@ body {
 
 .pol-video-wrap {
   width: 100%;
-  height: min(58dvh, 260px);
+  height: min(48dvh, 400px);
   border-radius: 3px;
   overflow: hidden;
   background: #1B1513;
@@ -426,7 +426,8 @@ body {
   justify-content: center;
   gap: 6px;
   margin-top: 10px;
-  flex-wrap: nowrap;
+  flex-wrap: wrap;
+  max-width: 100%;
 }
 
 .thumb-wrap { flex-wrap: wrap; max-width: 100%; }
@@ -481,7 +482,10 @@ body {
    3D CARVED WOOD PICTURE FRAME (Original JPG + Single Play Zoom!)
    ===================================================================== */
 .scene-cover {
-  overflow: hidden;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  align-items: flex-start;
+  justify-content: center;
 }
 
 .scene-cover .cover-glow-exit {
@@ -497,7 +501,7 @@ body {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  width: min(86vw, 480px);
+  width: min(82vw, 390px);
   flex-shrink: 0;
 }
 
@@ -593,9 +597,8 @@ body {
   pointer-events: none;
 }
 
-@media (orientation: landscape) and (max-height: 520px) {
-  .frame-3d-scene { width: min(46vw, 390px); }
-  .frame-3d-shadow { margin-top: 8px; height: 12px; }
+@media (min-width: 900px) and (min-height: 540px) {
+  .frame-3d-scene { width: min(44vw, 460px); }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -610,7 +613,8 @@ body {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 18px;
+  gap: 16px;
+  margin: auto 0;
   max-width: 900px;
   width: 100%;
   text-align: center;
@@ -640,6 +644,44 @@ body {
   margin-bottom: 14px;
 }
 
+.cover-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+}
+
+.btn-secondary-cover {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  border: 1px solid rgba(214, 92, 122, 0.34);
+  border-radius: 999px;
+  padding: 10px 20px;
+  font-family: var(--f-sans);
+  font-weight: 600;
+  font-size: 13.5px;
+  color: var(--ink);
+  background: rgba(255, 253, 249, 0.9);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  box-shadow: 0 4px 14px rgba(62, 42, 34, 0.08);
+  cursor: pointer;
+  transition: transform 0.16s ease, border-color 0.2s ease, background 0.2s ease;
+}
+
+.btn-secondary-cover:active { transform: scale(0.97); }
+.btn-secondary-cover:hover { border-color: var(--rose); background: #FFF7F9; }
+
+.btn-sub-hint {
+  font-weight: 400;
+  font-size: 12px;
+  color: var(--ink-soft);
+}
+
 .icon-inline { color: var(--rose); font-weight: 700; margin-right: 4px; }
 .cover-tiny { font-size: 11px; color: var(--ink-soft); margin-top: 10px; opacity: 0.78; }
 .preload-status {
@@ -657,110 +699,43 @@ body {
   opacity: 0.95;
 }
 
-@media (orientation: landscape) and (max-height: 520px) {
+@media (min-width: 900px) and (min-height: 540px) {
   .cover-card {
     flex-direction: row;
     text-align: left;
-    gap: 32px;
+    gap: 36px;
+  }
+  .cover-actions {
+    align-items: flex-start;
   }
   .cover-frame-img { max-height: 74dvh; max-width: 38vw; }
 }
 
 /* =====================================================================
-   ROTATE SCREEN (LANDSCAPE PROMPT)
-   ===================================================================== */
-.rotate-card {
-  background: rgba(255, 253, 249, 0.9);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  border: 1px solid rgba(214, 92, 122, 0.2);
-  border-radius: 22px;
-  padding: 26px 30px;
-  max-width: 480px;
-  width: 100%;
-  text-align: center;
-  box-shadow: 0 18px 42px var(--shadow);
-}
-
-.phone-anim-wrap {
-  position: relative;
-  width: 96px;
-  height: 96px;
-  margin: 0 auto 12px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.phone-icon {
-  width: 42px;
-  height: 74px;
-  border: 3px solid var(--rose);
-  border-radius: 10px;
-  background: #FFF;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  position: relative;
-  animation: rotatePhone 2.4s ease-in-out infinite;
-  box-shadow: 0 6px 14px rgba(214, 92, 122, 0.2);
-}
-
-.phone-notch {
-  position: absolute;
-  top: 5px;
-  width: 14px;
-  height: 3px;
-  border-radius: 99px;
-  background: var(--rose);
-}
-
-.phone-screen-heart { color: var(--rose); font-size: 18px; }
-
-.rotate-check {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 46px;
-  color: var(--sage);
-  background: rgba(111, 143, 114, 0.14);
-  border: 2px solid var(--sage);
-  border-radius: 50%;
-  opacity: 0;
-  transform: scale(0.75);
-  transition: opacity 0.35s ease, transform 0.35s ease;
-}
-
-.is-landscape .phone-icon { display: none; }
-.is-landscape .rotate-check { opacity: 1; transform: scale(1); }
-
-@keyframes rotatePhone {
-  0%, 15% { transform: rotate(0deg); }
-  45%, 75% { transform: rotate(-90deg); }
-  100% { transform: rotate(0deg); }
-}
-
-.rotate-actions {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 6px;
-  margin-top: 12px;
-}
-
-/* =====================================================================
-   SPLIT LANDSCAPE LAYOUT (LEFT: PORTRAIT MEDIA | RIGHT: STORY TEXT)
+   VERTICAL-FIRST STORY LAYOUT (DESKTOP SIDE-BY-SIDE ON WIDE SCREENS)
    ===================================================================== */
 .scene-split {
-  gap: clamp(18px, 3.6vw, 48px);
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  padding-top: max(56px, calc(env(safe-area-inset-top) + 48px));
+  padding-bottom: max(84px, calc(env(safe-area-inset-bottom) + 76px));
+  gap: 14px;
+}
+
+.scene-wrapped {
+  justify-content: flex-start;
+  padding-top: max(56px, calc(env(safe-area-inset-top) + 48px));
+  padding-bottom: max(84px, calc(env(safe-area-inset-bottom) + 76px));
+}
+
+.split-left, .split-right {
+  flex: none;
+  width: 100%;
+  max-width: min(92vw, 440px);
 }
 
 .split-left {
-  flex: 0 0 44%;
-  max-width: 440px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -768,8 +743,6 @@ body {
 }
 
 .split-right {
-  flex: 1;
-  max-width: 460px;
   background: rgba(255, 253, 249, 0.72);
   backdrop-filter: blur(6px);
   -webkit-backdrop-filter: blur(6px);
@@ -781,48 +754,39 @@ body {
 
 .polaroid-stage, .media-switcher, .flipbook-wrap {
   width: 100%;
-  max-width: 340px;
+  max-width: 100%;
   display: flex;
   flex-direction: column;
   align-items: center;
 }
 
-/* Portrait fallback (in case orientation lock stays on) */
-@media (orientation: portrait) {
+@media (min-width: 900px) and (min-height: 540px) {
   .scene-split {
-    flex-direction: column;
-    justify-content: flex-start;
-    padding-top: max(56px, calc(env(safe-area-inset-top) + 46px));
-    padding-bottom: max(84px, calc(env(safe-area-inset-bottom) + 74px));
-    gap: 14px;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    padding-top: max(46px, calc(env(safe-area-inset-top) + 40px));
+    padding-bottom: max(68px, calc(env(safe-area-inset-bottom) + 60px));
+    gap: clamp(22px, 3.6vw, 48px);
   }
-  .split-left, .split-right {
-    flex: none;
-    width: 100%;
-    max-width: 390px;
+  .scene-wrapped {
+    justify-content: center;
+    padding-top: max(46px, calc(env(safe-area-inset-top) + 40px));
+    padding-bottom: max(68px, calc(env(safe-area-inset-bottom) + 60px));
   }
-  .pol-img-wrap, .pol-video-wrap { height: 42dvh; }
-}
-
-/* Compact tweak for iPhone landscape height (375–430px tall) */
-@media (orientation: landscape) and (max-height: 460px) {
-  .scene-split {
-    padding-top: max(36px, calc(env(safe-area-inset-top) + 30px));
-    padding-bottom: max(50px, calc(env(safe-area-inset-bottom) + 44px));
+  .split-left {
+    flex: 0 0 44%;
+    max-width: 440px;
   }
-  .split-left { flex: 0 0 42%; }
-  .polaroid { padding: 7px 7px 7px; }
-  .pol-img-wrap { height: 55dvh; }
-  .pol-video-wrap { height: 55dvh; }
-  .pol-caption { font-size: 15px; margin-top: 4px; }
-  .pol-date { font-size: 9px; }
-  .thumb { width: 34px; height: 34px; }
-  .thumb-video { font-size: 9.5px; padding: 0 7px; }
-  .split-right { padding: 12px 18px; }
-  .scene-title { font-size: 24px; margin-bottom: 3px; }
-  .date-stamp { font-size: 10px; margin-bottom: 7px; }
-  .body-copy { font-size: 12.5px; line-height: 1.42; margin-bottom: 8px; }
-  .hand-quote { font-size: 17px; margin: 6px 0; }
+  .split-right {
+    flex: 1;
+    max-width: 460px;
+  }
+  .polaroid-stage, .media-switcher, .flipbook-wrap {
+    max-width: 360px;
+  }
+  .pol-img-wrap { height: min(56dvh, 380px); }
+  .pol-video-wrap { height: min(58dvh, 420px); }
 }
 
 /* =====================================================================
@@ -954,17 +918,18 @@ body {
 .wrapped-wrap {
   width: 100%;
   max-width: 820px;
+  margin: auto 0;
 }
 
 .stat-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(2, 1fr);
   gap: 10px;
   margin: 12px 0;
 }
 
-@media (orientation: portrait) {
-  .stat-grid { grid-template-columns: repeat(2, 1fr); }
+@media (min-width: 700px) {
+  .stat-grid { grid-template-columns: repeat(3, 1fr); }
 }
 
 .stat-card {
@@ -1169,6 +1134,10 @@ body {
   padding: 2px 4px;
 }
 
+.voice-player.is-silent-mode .voice-track-wrap {
+  display: none;
+}
+
 .voice-play-btn {
   position: relative;
   width: 30px;
@@ -1354,17 +1323,13 @@ body {
 
 .sheet-2d-viewport {
   width: 100%;
-  height: min(52dvh, 252px);
+  height: min(46dvh, 360px);
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
   border-radius: 4px;
   cursor: pointer;
   background: #F4ECE2;
   position: relative;
-}
-
-@media (orientation: landscape) and (max-height: 460px) {
-  .sheet-2d-viewport { height: 50dvh; }
 }
 
 .sheet-2d {

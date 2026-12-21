@@ -1,6 +1,6 @@
 /* =====================================================================
    NOSSA HISTÓRIA — Interactive Scrapbook & Web Audio Ducking Engine
-   Built for iPhone Safari (landscape cinema mode + graceful portrait)
+   Built for iPhone Safari (vertical portrait-first experience)
    ===================================================================== */
 
 (() => {
@@ -21,8 +21,8 @@
   const btnPrev = document.getElementById("btnPrev");
   const btnNext = document.getElementById("btnNext");
   const btnStart = document.getElementById("btnStart");
-  const btnEnterStory = document.getElementById("btnEnterStory");
-  const btnContinueAnyway = document.getElementById("btnContinueAnyway");
+  const btnStartSilent = document.getElementById("btnStartSilent");
+  const voicePlayerEl = document.getElementById("voicePlayer");
   const btnToggleMusic = document.getElementById("btnToggleMusic");
   const btnVoiceToggle = document.getElementById("btnVoiceToggle");
   const voicePlayIcon = document.getElementById("voicePlayIcon");
@@ -44,8 +44,9 @@
   let voiceGain = null;
   let musicAvailable = true;
   let musicEnabled = true;
+  let narrationEnabled = true;
   let musicUnlocked = false;
-  let currentChapter = 0; // 0 = cover, -1 = rotate, 1..12 = chapters
+  let currentChapter = 0; // 0 = cover, 1..12 = chapters
   let activeVideoCount = 0;
   let voicePlaying = false;
   let bookIndex = 0;
@@ -182,6 +183,16 @@
     }
   }
 
+  function syncNarrationModeUI() {
+    if (voicePlayerEl) {
+      voicePlayerEl.classList.toggle("is-silent-mode", !narrationEnabled);
+    }
+    if (btnVoiceToggle) {
+      btnVoiceToggle.title = narrationEnabled ? "Pausar/continuar narração" : "Ouvir narração deste capítulo";
+      btnVoiceToggle.setAttribute("aria-label", narrationEnabled ? "Pausar ou ouvir narração" : "Ouvir narração deste capítulo");
+    }
+  }
+
   function stopVoice() {
     voiceEl.pause();
     voicePlaying = false;
@@ -192,6 +203,12 @@
   function playChapterVoice(chapterNum) {
     stopVoice();
     if (chapterNum < 1 || chapterNum > TOTAL_CHAPTERS) return;
+    if (!narrationEnabled) {
+      voiceEl.removeAttribute("src");
+      voiceEl.load();
+      syncVoiceUI();
+      return;
+    }
     const padded = String(chapterNum).padStart(2, "0");
     const rawSrc = `audio/fala_${padded}.mp3`;
     const resolvedSrc = window.StoryPreloader ? window.StoryPreloader.resolveUrl(rawSrc) : rawSrc;
@@ -341,19 +358,16 @@
     scenes.forEach((s) => s.classList.remove("active"));
 
     let targetEl = null;
+    if (id !== "cover") {
+      const parsed = Number(id);
+      if (!Number.isFinite(parsed)) id = "cover";
+    }
     if (id === "cover") {
       targetEl = document.getElementById("scene-cover");
       currentChapter = 0;
       topBar.classList.add("hidden");
       navDock.classList.add("hidden");
       stopVoice();
-    } else if (id === "rotate") {
-      targetEl = document.getElementById("scene-rotate");
-      currentChapter = -1;
-      topBar.classList.add("hidden");
-      navDock.classList.add("hidden");
-      stopVoice();
-      updateOrientationUI();
     } else {
       const ch = Number(id);
       currentChapter = Math.max(1, Math.min(TOTAL_CHAPTERS, ch));
@@ -397,47 +411,9 @@
     }
   }
 
-  // Orientation detection for Screen 1
-  const mqLandscape = window.matchMedia("(orientation: landscape)");
-  let autoAdvanceTimer = null;
-  function updateOrientationUI() {
-    const isLand = mqLandscape.matches;
-    const card = document.getElementById("scene-rotate");
-    const title = document.getElementById("rotateTitle");
-    const desc = document.getElementById("rotateDesc");
-    const lbl = document.getElementById("btnEnterLabel");
-    card.classList.toggle("is-landscape", isLand);
-    if (isLand) {
-      title.textContent = "perfeito! agora sim, modo cinema";
-      desc.textContent = "pode apertar começar! Aumente o volume e aproveite cada página da nossa história.";
-      lbl.textContent = "começar";
-      // Auto-advance straight to Chapter 1 when rotated to landscape while on this prompt
-      if (currentChapter === -1 && !autoAdvanceTimer) {
-        autoAdvanceTimer = setTimeout(() => {
-          autoAdvanceTimer = null;
-          if (currentChapter === -1 && mqLandscape.matches) showScene(1);
-        }, 450);
-      }
-    } else {
-      if (autoAdvanceTimer) {
-        clearTimeout(autoAdvanceTimer);
-        autoAdvanceTimer = null;
-      }
-      title.textContent = "vire o celular na horizontal";
-      desc.textContent = "fica bem mais cinematográfico assim: as fotos em pé aparecem como polaroids com a nossa história do ladinho!";
-      lbl.textContent = "já virei, começar!";
-    }
-  }
-  if (mqLandscape.addEventListener) {
-    mqLandscape.addEventListener("change", updateOrientationUI);
-  } else {
-    window.addEventListener("resize", updateOrientationUI);
-  }
-
-  // Cover / Rotate buttons (single Play-triggered 3D zoom straight into the QR code heart)
+  // Cover transition straight into Chapter 1 (vertical-first, no rotate screen)
   function afterCoverZoom() {
-    // Skip orientation prompt entirely if already in landscape/cinema mode
-    showScene(mqLandscape.matches ? 1 : "rotate");
+    showScene(1);
   }
 
   let contentUnlockedOnce = false;
@@ -452,10 +428,10 @@
     }
   }
 
-  function startCoverTransition() {
+  function startCoverTransition(shouldStartMusic) {
     if (isTransitioningCover) return;
     isTransitioningCover = true;
-    startBgMusic();
+    if (shouldStartMusic) startBgMusic();
     if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       isTransitioningCover = false;
       afterCoverZoom();
@@ -469,31 +445,40 @@
     }, 480);
   }
 
-  btnStart.addEventListener("click", () => {
+  function launchFromCover({ withNarration }) {
     if (isTransitioningCover) return;
+    if (withNarration) {
+      narrationEnabled = true;
+      musicEnabled = true;
+      syncNarrationModeUI();
+      syncMusicUI();
+    } else {
+      narrationEnabled = false;
+      musicEnabled = false;
+      bgMusicEl.pause();
+      bgMusicEl.muted = true;
+      stopVoice();
+      syncNarrationModeUI();
+      syncMusicUI();
+    }
+    const proceed = () => {
+      onContentUnlocked();
+      startCoverTransition(withNarration);
+    };
     if (window.StoryAuth) {
       window.StoryAuth.requireUnlock({
-        onBeforeVerify: () => initAudioEngine(),
-        onSuccess: () => {
-          onContentUnlocked();
-          startCoverTransition();
-        },
+        onBeforeVerify: withNarration ? () => initAudioEngine() : undefined,
+        onSuccess: proceed,
       });
     } else {
-      onContentUnlocked();
-      startCoverTransition();
+      proceed();
     }
-  });
+  }
 
-  btnEnterStory.addEventListener("click", () => {
-    startBgMusic();
-    showScene(1);
-  });
-
-  btnContinueAnyway.addEventListener("click", () => {
-    startBgMusic();
-    showScene(1);
-  });
+  btnStart.addEventListener("click", () => launchFromCover({ withNarration: true }));
+  if (btnStartSilent) {
+    btnStartSilent.addEventListener("click", () => launchFromCover({ withNarration: false }));
+  }
 
   btnPrev.addEventListener("click", () => {
     if (currentChapter > 1) showScene(currentChapter - 1);
@@ -522,6 +507,12 @@
   btnVoiceToggle.addEventListener("click", () => {
     if (currentChapter < 1) return;
     initAudioEngine();
+    if (!narrationEnabled) {
+      narrationEnabled = true;
+      syncNarrationModeUI();
+      playChapterVoice(currentChapter);
+      return;
+    }
     if (!voiceEl.src) {
       playChapterVoice(currentChapter);
       return;
@@ -941,6 +932,7 @@
 
   // Initialize — keep internal media & preloading completely locked until password verified
   bindVideoDucking();
+  syncNarrationModeUI();
   syncMusicUI();
   const qp = new URLSearchParams(window.location.search).get("scene");
   if (!window.StoryAuth || window.StoryAuth.isUnlocked()) {

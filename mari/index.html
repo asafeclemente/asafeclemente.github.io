@@ -26,7 +26,7 @@
   <!-- Subtle ambient botanical flourishes & floating petals container -->
   <div class="petals-layer" id="petalsLayer" aria-hidden="true"></div>
 
-  <!-- Top subtle progress ribbon (hidden on Cover & Orientation screens) -->
+  <!-- Top subtle progress ribbon (hidden on Cover screen) -->
   <header class="top-bar hidden" id="topBar">
     <div class="top-brand">
       <span class="top-heart" aria-hidden="true">♥</span>
@@ -72,40 +72,17 @@
             <span class="icon-inline" aria-hidden="true">♫</span>
             aumente o volume ou coloque fones antes de abrir
           </p>
-          <button type="button" class="btn-primary btn-lg" id="btnStart">
-            <span aria-hidden="true">▶</span> abrir nossa história
-          </button>
+          <div class="cover-actions">
+            <button type="button" class="btn-primary btn-lg" id="btnStart">
+              <span aria-hidden="true">▶</span> abrir nossa história
+            </button>
+            <button type="button" class="btn-secondary-cover" id="btnStartSilent">
+              <span aria-hidden="true">📖</span> abrir sem narração
+              <span class="btn-sub-hint">(só textos e imagens)</span>
+            </button>
+          </div>
           <p class="cover-tiny">feito só para nós dois, com todo o meu amor, Asafe</p>
           <p class="preload-status" id="preloadStatus" aria-live="polite"></p>
-        </div>
-      </div>
-    </section>
-
-    <!-- =================================================================
-         SCREEN 1: ORIENTAÇÃO HORIZONTAL (PAISAGEM)
-         ================================================================= -->
-    <section class="scene scene-rotate" data-scene="rotate" id="scene-rotate">
-      <div class="rotate-card">
-        <div class="phone-anim-wrap" id="phoneAnimWrap" aria-hidden="true">
-          <div class="phone-icon">
-            <div class="phone-notch"></div>
-            <div class="phone-screen-heart">♥</div>
-          </div>
-          <div class="rotate-check">✓</div>
-        </div>
-        <p class="stamp-tag">dica de cinema</p>
-        <h2 class="scene-title" id="rotateTitle">vire o celular na horizontal</h2>
-        <p class="body-copy rotate-desc" id="rotateDesc">
-          fica bem mais cinematográfico assim: as fotos em pé aparecem como polaroids com a nossa história do ladinho!
-        </p>
-        <div class="rotate-actions">
-          <button type="button" class="btn-primary" id="btnEnterStory">
-            <span id="btnEnterLabel">já virei, começar!</span>
-            <span class="btn-arrow" aria-hidden="true">→</span>
-          </button>
-          <button type="button" class="btn-ghost-link" id="btnContinueAnyway">
-            continuar mesmo assim
-          </button>
         </div>
       </div>
     </section>
@@ -149,7 +126,7 @@
         <blockquote class="hand-quote">
           “naquele dia, algo em mim já despertava os meus olhos pra você.”
         </blockquote>
-        <p class="micro-note">toque nas abas ao lado para ver a virada para o WhatsApp</p>
+        <p class="micro-note">toque nas abas acima para ver a virada para o WhatsApp</p>
       </div>
     </section>
 
@@ -289,7 +266,7 @@
         <h2 class="scene-title">primeiro sim de nossas vidas</h2>
         <p class="date-stamp">jantar dos vinhos vetados &bull; 02:51 “Amor, EU TE AMO”</p>
         <p class="body-copy">
-          Aperte o <strong>play</strong> no vídeo ao lado (a música abaixa sozinha) para a gente reviver a noite em que eu vetei todos os vinhos (como bom metodista) e te pedi em namoro, prometendo construir a nossa família.
+          Aperte o <strong>play</strong> no vídeo (a música abaixa sozinha) para a gente reviver a noite em que eu vetei todos os vinhos (como bom metodista) e te pedi em namoro, prometendo construir a nossa família.
         </p>
         <blockquote class="hand-quote">
           “Ele é nossa base, nosso centro! Como sou grata a Ele por permitir tudo isso.”
@@ -708,7 +685,7 @@
 
   </main>
 
-  <!-- Floating Bottom Controls Bar (hidden on Cover & Rotate screens) -->
+  <!-- Floating Bottom Controls Bar (hidden on Cover screen) -->
   <nav class="nav-dock hidden" id="navDock" aria-label="Navegação da história">
     <button type="button" class="dock-btn" id="btnPrev" aria-label="Cena anterior">←</button>
     <div class="voice-player" id="voicePlayer">
