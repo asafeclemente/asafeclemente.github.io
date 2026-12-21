@@ -68,6 +68,8 @@
       const AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) return;
       audioCtx = new AC();
+      bgMusicEl.volume = 1;
+      voiceEl.volume = 1;
       const musicSrc = audioCtx.createMediaElementSource(bgMusicEl);
       musicGain = audioCtx.createGain();
       musicGain.gain.value = MUSIC_VOL_NORMAL;
@@ -79,6 +81,9 @@
       voiceGain.gain.value = 1.0;
       voiceSrc.connect(voiceGain);
       voiceGain.connect(audioCtx.destination);
+      if (audioCtx.state === "suspended") {
+        audioCtx.resume().catch(() => {});
+      }
       musicUnlocked = true;
     } catch (err) {
       console.warn("Web Audio init fallback:", err);
@@ -93,6 +98,7 @@
       else target = MUSIC_VOL_NORMAL;
     }
     if (musicGain && audioCtx) {
+      if (bgMusicEl.volume !== 1) bgMusicEl.volume = 1;
       const now = audioCtx.currentTime;
       musicGain.gain.cancelScheduledValues(now);
       musicGain.gain.setTargetAtTime(target, now, 0.28);
@@ -123,8 +129,21 @@
       syncMusicUI();
       return;
     }
+    if (!bgMusicEl.getAttribute("src")) {
+      const raw = bgMusicEl.dataset.lockedSrc || "audio/trilha.mp3";
+      bgMusicEl.setAttribute("src", raw);
+      bgMusicEl.removeAttribute("data-locked-src");
+      bgMusicEl.setAttribute("preload", "auto");
+      bgMusicEl.load();
+    }
     initAudioEngine();
+    if (audioCtx && audioCtx.state === "suspended") {
+      audioCtx.resume().catch(() => {});
+    }
     bgMusicEl.muted = false;
+    if (musicGain && audioCtx) {
+      bgMusicEl.volume = 1;
+    }
     if (!musicAvailable) {
       musicAvailable = true;
       bgMusicEl.load();
@@ -139,7 +158,7 @@
       syncMusicUI();
       updateMusicDuck();
     }).catch(() => {
-      // Autoplay blocked or missing file — do NOT permanently disable retry on next tap
+      musicEnabled = false;
       syncMusicUI();
     });
   }
@@ -165,6 +184,9 @@
     musicAvailable = false;
     syncMusicUI();
   });
+
+  bgMusicEl.addEventListener("play", syncMusicUI);
+  bgMusicEl.addEventListener("pause", syncMusicUI);
 
   function fmtSec(sec) {
     if (!Number.isFinite(sec) || sec < 0) return "0:00";
@@ -498,13 +520,15 @@
   });
 
   btnToggleMusic.addEventListener("click", () => {
-    musicEnabled = !musicEnabled;
-    initAudioEngine();
-    if (musicEnabled) {
+    const isPlayingNow = musicEnabled && !bgMusicEl.paused && !bgMusicEl.muted;
+    if (!isPlayingNow) {
+      musicEnabled = true;
+      musicAvailable = true;
       bgMusicEl.muted = false;
       syncMusicUI();
       startBgMusic();
     } else {
+      musicEnabled = false;
       bgMusicEl.muted = true;
       updateMusicDuck();
       bgMusicEl.pause();

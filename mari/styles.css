@@ -2128,26 +2128,54 @@ body {
 /* Icon-only background music toggle button */
 .dock-music-btn {
   position: relative;
-  width: 32px;
-  height: 32px;
+  width: 34px;
+  height: 34px;
   padding: 0;
+  border-radius: 50%;
   justify-content: center;
   flex-shrink: 0;
+  transition: transform 0.14s ease, background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.dock-music-btn:active {
+  transform: scale(0.92);
+}
+
+.dock-music-btn .music-svg {
+  display: block;
+  width: 16px;
+  height: 16px;
+}
+
+.dock-music-btn .music-svg-on {
+  display: none;
+}
+
+.dock-music-btn .music-svg-off {
+  display: block;
+}
+
+.dock-music-btn.is-on .music-svg-on {
+  display: block;
+}
+
+.dock-music-btn.is-on .music-svg-off {
+  display: none;
 }
 
 .dock-music-btn.is-muted {
-  opacity: 0.65;
+  opacity: 0.78;
+  color: var(--ink-soft);
+  background: var(--paper);
+  border-color: rgba(62, 42, 34, 0.16);
 }
 
-.dock-music-btn.is-muted::after {
-  content: "";
-  position: absolute;
-  width: 18px;
-  height: 2px;
-  border-radius: 2px;
-  background: currentColor;
-  transform: rotate(-45deg);
-  pointer-events: none;
+.dock-music-btn.is-on {
+  opacity: 1;
+  color: var(--rose-deep);
+  background: #FFF0F4;
+  border-color: rgba(214, 92, 122, 0.45);
+  box-shadow: 0 2px 8px rgba(214, 92, 122, 0.2);
 }
 
 /* Smooth photo cross-fade during automatic chapter slideshow */

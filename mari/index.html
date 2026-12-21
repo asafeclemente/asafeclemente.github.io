@@ -20,7 +20,7 @@
 
   <link rel="preload" as="image" href="media/porta-retrato.jpg" fetchpriority="high" />
   <link rel="preload" as="image" href="media/bg-scrapbook.jpg" />
-  <link rel="stylesheet" href="styles.css?v=20261221b" />
+  <link rel="stylesheet" href="styles.css?v=20261221c" />
 </head>
 <body>
   <!-- Subtle ambient botanical flourishes & floating petals container -->
@@ -700,8 +700,19 @@
       <div class="voice-track-wrap">
         <input type="range" class="voice-scrub" id="voiceScrub" min="0" max="1000" value="0" aria-label="Progresso da narração" />
       </div>
-      <button type="button" class="dock-icon-btn dock-music-btn" id="btnToggleMusic" title="Mutar música de fundo" aria-label="Ligar ou mutar música de fundo">
-        <span id="musicIcon" aria-hidden="true">♫</span>
+      <button type="button" class="dock-icon-btn dock-music-btn" id="btnToggleMusic" title="Ligar ou mutar música de fundo" aria-label="Ligar ou mutar música de fundo">
+        <svg class="music-svg music-svg-on" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M9 18V5l12-2v13" />
+          <circle cx="6" cy="18" r="3" />
+          <circle cx="18" cy="16" r="3" />
+        </svg>
+        <svg class="music-svg music-svg-off" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M9 18V9" />
+          <path d="M9 5l12-2v10" />
+          <circle cx="6" cy="18" r="3" />
+          <circle cx="18" cy="16" r="3" />
+          <line x1="3" y1="3" x2="21" y2="21" />
+        </svg>
       </button>
     </div>
     <button type="button" class="dock-btn dock-btn-next" id="btnNext" aria-label="Próxima cena">
@@ -783,7 +794,7 @@
   <script src="book2d.js"></script>
   <script src="preloader.js"></script>
   <script src="auth.js"></script>
-  <script src="app.js?v=20261221b"></script>
+  <script src="app.js?v=20261221c"></script>
   <script src="easter-eggs.js"></script>
 </body>
 </html>
