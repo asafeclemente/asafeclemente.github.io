@@ -15,7 +15,7 @@
       id: "verso",
       name: "Verso Secreto do Porta-Retrato",
       where: "Capa",
-      hint: "tente olhar além da frente do porta-retrato…",
+      hint: "clica duas vezes no porta-retrato da capa…",
     },
     {
       id: "visto",
@@ -306,13 +306,20 @@
   // -------------------------------------------------------------------
   // #1 — Verso Secreto do Porta-Retrato (Capa)
   // -------------------------------------------------------------------
+  const frame3dScene = document.getElementById("frame3dScene");
   const frame3d = document.getElementById("frame3d");
   const frame3dBack = document.getElementById("frame3dBack");
   const coverStamp = document.querySelector("#scene-cover .stamp-tag");
 
+  let lastFlipTs = 0;
+
   function toggleFrameFlip() {
     if (!frame3d) return;
+    const now = Date.now();
+    if (now - lastFlipTs < 450) return;
+    lastFlipTs = now;
     const isFlipped = frame3d.classList.toggle("is-flipped");
+    if (frame3dScene) frame3dScene.classList.toggle("is-flipped", isFlipped);
     if (frame3dBack) frame3dBack.setAttribute("aria-hidden", isFlipped ? "false" : "true");
     if (isFlipped) unlock("verso");
   }

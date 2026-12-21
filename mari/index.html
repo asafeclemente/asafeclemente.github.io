@@ -20,7 +20,7 @@
 
   <link rel="preload" as="image" href="media/porta-retrato.jpg" fetchpriority="high" />
   <link rel="preload" as="image" href="media/bg-scrapbook.jpg" />
-  <link rel="stylesheet" href="styles.css?v=20261221c" />
+  <link rel="stylesheet" href="styles.css?v=20261221e" />
 </head>
 <body>
   <!-- Subtle ambient botanical flourishes & floating petals container -->
@@ -47,19 +47,36 @@
          ================================================================= -->
     <section class="scene active scene-cover" data-scene="cover" id="scene-cover">
       <div class="cover-card">
-        <div class="frame-3d-scene">
-          <div class="frame-3d" id="frame3d">
-            <div class="frame-3d-print">
-              <img src="media/porta-retrato.jpg" alt="Nosso porta-retrato 3D com a arte original 21/12" class="frame-3d-img" fetchpriority="high" decoding="sync" />
-              <div class="frame-3d-glass" aria-hidden="true"></div>
-            </div>
-            <div class="frame-3d-back" id="frame3dBack" aria-hidden="true">
-              <span class="frame-back-kicker">verso secreto &bull; só pra você</span>
-              <p class="frame-back-msg">
-                Mari, se você virou o porta-retrato, é porque você sempre olha além do óbvio, e é exatamente isso que eu amo em você. Obrigado por fazer desse último ano o melhor da minha vida, por me escolher todos os dias e por construir comigo uma história leve, madura e cheia de propósito. Te amo mais do que cabe em qualquer página deste caderno.
-              </p>
-              <p class="frame-back-sign">com todo o meu amor, Asafe ♥</p>
-              <span class="frame-back-hint">toque de novo para virar</span>
+        <div class="frame-3d-scene" id="frame3dScene">
+          <p class="frame-tap-hint" id="frameTapHint">
+            <span aria-hidden="true">✨</span> clica duas vezes no quadro
+          </p>
+          <div class="frame-3d-float">
+            <div class="frame-3d" id="frame3d">
+              <div class="frame-3d-face frame-3d-front">
+                <div class="frame-3d-print">
+                  <img src="media/porta-retrato.jpg" alt="Nosso porta-retrato 3D com a arte original 21/12" class="frame-3d-img" draggable="false" fetchpriority="high" decoding="sync" />
+                  <div class="frame-3d-glass" aria-hidden="true"></div>
+                </div>
+              </div>
+              <div class="frame-3d-face frame-3d-back" id="frame3dBack" aria-hidden="true">
+                <div class="frame-3d-backing">
+                  <span class="frame-back-clip frame-back-clip-tl" aria-hidden="true"></span>
+                  <span class="frame-back-clip frame-back-clip-tr" aria-hidden="true"></span>
+                  <span class="frame-back-clip frame-back-clip-bl" aria-hidden="true"></span>
+                  <span class="frame-back-clip frame-back-clip-br" aria-hidden="true"></span>
+                  <div class="frame-back-note">
+                    <span class="frame-back-kicker">✨ 1º easter egg encontrado</span>
+                    <p class="frame-back-msg">
+                      Você encontrou o primeiro easter egg! Existem outros <strong>7 segredos</strong> espalhados pelos capítulos.
+                    </p>
+                    <p class="frame-back-tip">
+                      <strong>Como achar:</strong> clique em detalhes curiosos, toque várias vezes em títulos e palavras especiais, ou segure o dedo em fotos e números — e lá em cima no <strong>✨ 1/8</strong> você vê pistas de todos.
+                    </p>
+                    <span class="frame-back-hint">toque no quadro para virar de volta ↺</span>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
           <div class="frame-3d-shadow" aria-hidden="true"></div>
@@ -795,6 +812,6 @@
   <script src="preloader.js"></script>
   <script src="auth.js"></script>
   <script src="app.js?v=20261221c"></script>
-  <script src="easter-eggs.js"></script>
+  <script src="easter-eggs.js?v=20261221e"></script>
 </body>
 </html>
