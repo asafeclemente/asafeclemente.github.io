@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=5" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Nossa história" />
+  <meta name="theme-color" content="#FAF5EE" />
+  <meta name="robots" content="noindex, nofollow, noarchive" />
+  <title>Nossa história | Asafe &amp; Mariana</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,400;1,600&family=Courier+Prime:wght@400;700&family=DM+Sans:ital,wght@0,400;0,500;0,700;1,400&family=Dancing+Script:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <link rel="preload" as="image" href="media/porta-retrato.jpg" fetchpriority="high" />
+  <link rel="preload" as="image" href="media/bg-scrapbook.jpg" />
+  <link rel="stylesheet" href="styles.css?v=20261221i" />
+</head>
+<body>
+  <!-- Subtle ambient botanical flourishes & floating petals container -->
+  <div class="petals-layer" id="petalsLayer" aria-hidden="true"></div>
+
+  <!-- Top subtle progress ribbon (hidden on Cover screen) -->
+  <header class="top-bar hidden" id="topBar">
+    <div class="top-brand">
+      <span class="top-heart" aria-hidden="true">♥</span>
+      <span>nossa história</span>
+    </div>
+    <div class="progress-track" aria-label="Progresso dos capítulos">
+      <div class="progress-fill" id="progressFill"></div>
+    </div>
+    <button type="button" class="ee-tracker-pill hidden" id="eeTrackerBtn" aria-label="Segredos descobertos">✨ 0/8</button>
+  </header>
+
+  <!-- Main Stage -->
+  <main class="stage" id="stage">
+
+    <!-- =================================================================
+         SCREEN 0: CAPA COM PORTA-RETRATO FÍSICO
+         ================================================================= -->
+    <section class="scene active scene-cover" data-scene="cover" id="scene-cover">
+      <div class="cover-card">
+        <div class="frame-3d-scene" id="frame3dScene">
+          <p class="frame-tap-hint" id="frameTapHint">
+            <span aria-hidden="true">✨</span> clica duas vezes no quadro
+          </p>
+          <div class="frame-3d-float">
+            <div class="frame-3d" id="frame3d">
+              <div class="frame-3d-face frame-3d-front">
+                <div class="frame-3d-print">
+                  <img src="media/porta-retrato.jpg" alt="Nosso porta-retrato 3D com a arte original 21/12" class="frame-3d-img" draggable="false" fetchpriority="high" decoding="sync" />
+                  <div class="frame-3d-glass" aria-hidden="true"></div>
+                </div>
+              </div>
+              <div class="frame-3d-face frame-3d-back" id="frame3dBack" aria-hidden="true">
+                <div class="frame-3d-backing">
+                  <span class="frame-back-clip frame-back-clip-tl" aria-hidden="true"></span>
+                  <span class="frame-back-clip frame-back-clip-tr" aria-hidden="true"></span>
+                  <span class="frame-back-clip frame-back-clip-bl" aria-hidden="true"></span>
+                  <span class="frame-back-clip frame-back-clip-br" aria-hidden="true"></span>
+                  <div class="frame-back-note">
+                    <span class="frame-back-kicker">✨ 1º easter egg encontrado</span>
+                    <p class="frame-back-msg">
+                      Você encontrou o primeiro easter egg! Existem outros <strong>7 segredos</strong> espalhados pelos capítulos.
+                    </p>
+                    <p class="frame-back-tip">
+                      <strong>Como achar:</strong> clique em detalhes curiosos, toque várias vezes em títulos e palavras especiais, ou segure o dedo em fotos e números — e lá em cima no <strong>✨ 1/8</strong> você vê pistas de todos.
+                    </p>
+                    <span class="frame-back-hint">toque no quadro para virar de volta ↺</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="frame-3d-shadow" aria-hidden="true"></div>
+        </div>
+        <div class="cover-copy">
+          <p class="stamp-tag">21/12/2025 &bull; 20/12/2026</p>
+          <h1 class="display-title">Nossa história</h1>
+          <p class="hand-sub">um caderno vivo de memórias, risos, cartinhas e fé</p>
+          <p class="cover-hint">
+            <span class="icon-inline" aria-hidden="true">♫</span>
+            aumente o volume ou coloque fones antes de abrir
+          </p>
+          <div class="cover-actions">
+            <button type="button" class="btn-primary btn-lg" id="btnStart">
+              <span aria-hidden="true">▶</span> abrir nossa história
+            </button>
+            <button type="button" class="btn-secondary-cover" id="btnStartSilent">
+              <span aria-hidden="true">🔇</span> abrir sem áudio
+              <span class="btn-sub-hint">(só textos e imagens)</span>
+            </button>
+            <button type="button" class="btn-locked-cover" id="btnPart2Locked" disabled aria-disabled="true">
+              <span aria-hidden="true">🔒</span> parte 2 &bull; ano 2
+              <span class="btn-locked-badge">em construção</span>
+            </button>
+          </div>
+          <p class="cover-tiny">feito só para nós dois, com todo o meu amor, Asafe</p>
+          <p class="preload-status" id="preloadStatus" aria-live="polite"></p>
+        </div>
+      </div>
+    </section>
+    <!-- Encrypted chapters mounted here after PBKDF2 + AES-256-GCM unlock -->
+    <div id="vaultMount" aria-hidden="true"></div>
+
+  </main>
+
+  <!-- Floating Bottom Controls Bar (hidden on Cover screen) -->
+  <nav class="nav-dock hidden" id="navDock" aria-label="Navegação da história">
+    <button type="button" class="dock-btn" id="btnPrev" aria-label="Cena anterior">←</button>
+    <div class="voice-player" id="voicePlayer">
+      <button type="button" class="voice-play-btn" id="btnVoiceToggle" title="Pausar/continuar narração" aria-label="Pausar ou ouvir narração">
+        <span class="voice-dot" aria-hidden="true"></span>
+        <span id="voicePlayIcon" aria-hidden="true">▶</span>
+      </button>
+      <div class="voice-track-wrap">
+        <input type="range" class="voice-scrub" id="voiceScrub" min="0" max="1000" value="0" aria-label="Progresso da narração" />
+      </div>
+      <button type="button" class="dock-icon-btn dock-music-btn" id="btnToggleMusic" title="Ligar ou mutar música de fundo" aria-label="Ligar ou mutar música de fundo">
+        <svg class="music-svg music-svg-on" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M9 18V5l12-2v13" />
+          <circle cx="6" cy="18" r="3" />
+          <circle cx="18" cy="16" r="3" />
+        </svg>
+        <svg class="music-svg music-svg-off" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M9 18V9" />
+          <path d="M9 5l12-2v10" />
+          <circle cx="6" cy="18" r="3" />
+          <circle cx="18" cy="16" r="3" />
+          <line x1="3" y1="3" x2="21" y2="21" />
+        </svg>
+      </button>
+    </div>
+    <span class="dock-counter" id="topCounter" aria-label="Capítulo atual">1 / 12</span>
+    <button type="button" class="dock-btn dock-btn-next" id="btnNext" aria-label="Próxima cena">
+      <span class="next-txt">próxima</span> →
+    </button>
+  </nav>
+
+  <!-- Fullscreen Lightbox Modal for zooming Polaroids, Letters & Flipbook pages -->
+  <div class="lightbox hidden" id="lightbox" role="dialog" aria-modal="true" aria-label="Visualizador ampliado">
+    <button type="button" class="lb-close" id="lbClose" aria-label="Fechar">✕</button>
+    <div class="lb-content">
+      <img src="" alt="" id="lbImg" class="lb-img" />
+      <div class="lb-meta">
+        <p class="lb-caption" id="lbCaption"></p>
+        <p class="lb-date" id="lbDate"></p>
+        <p class="lb-note hidden" id="lbNote"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Fullscreen 2D Letter / Booklet Reader Modal -->
+  <div class="reader-modal hidden" id="readerModal" role="dialog" aria-modal="true" aria-label="Leitura 2D em tela cheia">
+    <div class="reader-topbar">
+      <button type="button" class="reader-pill" id="readerOrigBtn">ver foto original</button>
+      <span class="reader-title" id="readerTitle">o começo de nós</span>
+      <button type="button" class="reader-close" id="readerClose" aria-label="Fechar leitura">✕</button>
+    </div>
+    <div class="reader-scroll" id="readerScroll">
+      <div class="reader-sheet-holder" id="readerSheetHolder"></div>
+    </div>
+    <div class="reader-footer" id="readerFooter">
+      <button type="button" class="book-btn" id="readerPrev" aria-label="Página anterior">‹</button>
+      <span class="reader-ind" id="readerInd">1 / 15</span>
+      <button type="button" class="book-btn" id="readerNext" aria-label="Próxima página">›</button>
+    </div>
+  </div>
+
+  <!-- Salted SHA-256 Password Gate Modal -->
+  <div class="auth-modal hidden" id="authModal" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+    <div class="auth-card" id="authCard">
+      <button type="button" class="auth-close" id="authClose" aria-label="Fechar">✕</button>
+      <span class="auth-kicker">acesso privado &bull; só nós dois</span>
+      <h3 class="auth-title" id="authTitle">antes de abrir nossa história…</h3>
+      <p class="auth-desc">digite a frase secreta para desbloquear as fotos, vídeos e áudios ♥</p>
+      <form class="auth-form" id="authForm" autocomplete="off">
+        <input
+          type="text"
+          id="authInput"
+          class="auth-input"
+          placeholder="digite a frase secreta aqui…"
+          autocomplete="off"
+          autocorrect="off"
+          autocapitalize="off"
+          spellcheck="false"
+          enterkeyhint="go"
+          required
+        />
+        <p class="auth-error hidden" id="authError" role="alert"></p>
+        <button type="submit" class="btn-primary auth-submit" id="authSubmit">desbloquear ♥</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Easter Egg Secret Modal & Subtle Toast -->
+  <div class="ee-modal hidden" id="eeModal" role="dialog" aria-modal="true" aria-label="Segredo descoberto">
+    <div class="ee-card ee-theme-cream" id="eeCard">
+      <button type="button" class="ee-close" id="eeClose" aria-label="Fechar segredo">✕</button>
+      <span class="ee-kicker" id="eeKicker">segredo descoberto</span>
+      <h3 class="ee-title" id="eeTitle"></h3>
+      <div class="ee-body" id="eeBody"></div>
+    </div>
+  </div>
+  <div class="ee-toast hidden" id="eeToast" aria-live="polite"></div>
+
+  <!-- Hidden audio elements controlled via Web Audio API GainNode for iPhone Safari ducking -->
+  <audio id="bgMusicEl" data-locked-src="audio/trilha.mp3" loop preload="none" playsinline></audio>
+  <audio id="voiceEl" preload="auto" playsinline></audio>
+  <script src="preloader.js?v=20261226a"></script>
+  <script src="vault.js?v=20261226a"></script>
+  <script src="auth.js?v=20261226a"></script>
+  <script src="app.js?v=20261226a"></script>
+</body>
+</html>
