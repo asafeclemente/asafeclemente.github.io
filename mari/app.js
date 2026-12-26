@@ -8,12 +8,12 @@
 
   const TOTAL_CHAPTERS = 12;
 
-  // 2D faithful edition loaded from book2d.js
-  const BOOK_PAGES = window.BOOK_PAGES_2D || [];
-  const EXTRA_LETTERS = window.EXTRA_LETTERS_2D || {};
+  // 2D faithful edition loaded from book2d.js (populated after vault unlock in encrypted mode)
+  let BOOK_PAGES = window.BOOK_PAGES_2D || [];
+  let EXTRA_LETTERS = window.EXTRA_LETTERS_2D || {};
 
   // DOM References
-  const scenes = Array.from(document.querySelectorAll(".scene"));
+  let scenes = Array.from(document.querySelectorAll(".scene"));
   const topBar = document.getElementById("topBar");
   const navDock = document.getElementById("navDock");
   const progressFill = document.getElementById("progressFill");
@@ -30,10 +30,39 @@
   const voiceTime = document.getElementById("voiceTime");
   const musicStatusLbl = document.getElementById("musicStatusLbl");
   let isScrubbingVoice = false;
-  const btnReplay = document.getElementById("btnReplay");
-  const btnBackCover = document.getElementById("btnBackCover");
+  let btnReplay = document.getElementById("btnReplay");
+  let btnBackCover = document.getElementById("btnBackCover");
   const coverScene = document.getElementById("scene-cover");
   let isTransitioningCover = false;
+  let chaptersBound = false;
+
+  function isVaultAssetPath(p) {
+    return Boolean(window.StoryVault && window.StoryVault.isVaultMode() && window.StoryVault.hasAsset(p));
+  }
+
+  function setImgSrcResolved(imgEl, rawPath, smooth) {
+    if (!imgEl || !rawPath) return;
+    if (rawPath.startsWith("blob:") || rawPath.startsWith("data:") || !isVaultAssetPath(rawPath)) {
+      if (smooth) swapImageSmooth(imgEl, rawPath);
+      else imgEl.src = rawPath;
+      return;
+    }
+    imgEl.dataset.origSrc = rawPath;
+    const cached = window.StoryVault.getCachedBlobUrl(rawPath);
+    if (cached) {
+      if (smooth) swapImageSmooth(imgEl, cached);
+      else imgEl.src = cached;
+      return;
+    }
+    window.StoryVault.fetchAssetBlobUrl(rawPath)
+      .then((url) => {
+        if (imgEl.dataset.origSrc === rawPath) {
+          if (smooth) swapImageSmooth(imgEl, url);
+          else imgEl.src = url;
+        }
+      })
+      .catch(() => {});
+  }
 
   // Audio Elements & Web Audio GainNode (for real ducking on iPhone Safari!)
   const bgMusicEl = document.getElementById("bgMusicEl");
@@ -129,38 +158,69 @@
       syncMusicUI();
       return;
     }
+    const playNow = () => {
+      if (!musicEnabled) {
+        syncMusicUI();
+        return;
+      }
+      initAudioEngine();
+      if (audioCtx && audioCtx.state === "suspended") {
+        audioCtx.resume().catch(() => {});
+      }
+      bgMusicEl.muted = false;
+      if (musicGain && audioCtx) {
+        bgMusicEl.volume = 1;
+      }
+      if (!musicAvailable) {
+        musicAvailable = true;
+        bgMusicEl.load();
+      }
+      updateMusicDuck();
+      if (!bgMusicEl.paused) {
+        syncMusicUI();
+        return;
+      }
+      bgMusicEl.play().then(() => {
+        musicAvailable = true;
+        syncMusicUI();
+        updateMusicDuck();
+      }).catch(() => {
+        musicEnabled = false;
+        syncMusicUI();
+      });
+    };
+
     if (!bgMusicEl.getAttribute("src")) {
-      const raw = bgMusicEl.dataset.lockedSrc || "audio/trilha.mp3";
-      bgMusicEl.setAttribute("src", raw);
+      const raw = bgMusicEl.dataset.origSrc || bgMusicEl.dataset.lockedSrc || "audio/trilha.mp3";
+      bgMusicEl.dataset.origSrc = raw;
       bgMusicEl.removeAttribute("data-locked-src");
+      if (isVaultAssetPath(raw)) {
+        const cached = window.StoryVault.getCachedBlobUrl(raw);
+        if (cached) {
+          bgMusicEl.setAttribute("src", cached);
+          bgMusicEl.setAttribute("preload", "auto");
+          bgMusicEl.load();
+          playNow();
+        } else {
+          window.StoryVault.fetchAssetBlobUrl(raw)
+            .then((url) => {
+              bgMusicEl.setAttribute("src", url);
+              bgMusicEl.setAttribute("preload", "auto");
+              bgMusicEl.load();
+              playNow();
+            })
+            .catch(() => {
+              musicAvailable = false;
+              syncMusicUI();
+            });
+        }
+        return;
+      }
+      bgMusicEl.setAttribute("src", raw);
       bgMusicEl.setAttribute("preload", "auto");
       bgMusicEl.load();
     }
-    initAudioEngine();
-    if (audioCtx && audioCtx.state === "suspended") {
-      audioCtx.resume().catch(() => {});
-    }
-    bgMusicEl.muted = false;
-    if (musicGain && audioCtx) {
-      bgMusicEl.volume = 1;
-    }
-    if (!musicAvailable) {
-      musicAvailable = true;
-      bgMusicEl.load();
-    }
-    updateMusicDuck();
-    if (!bgMusicEl.paused) {
-      syncMusicUI();
-      return;
-    }
-    bgMusicEl.play().then(() => {
-      musicAvailable = true;
-      syncMusicUI();
-      updateMusicDuck();
-    }).catch(() => {
-      musicEnabled = false;
-      syncMusicUI();
-    });
+    playNow();
   }
 
   function stopBgMusic() {
@@ -240,20 +300,42 @@
     }
     const padded = String(chapterNum).padStart(2, "0");
     const rawSrc = `audio/fala_${padded}.mp3`;
-    const resolvedSrc = window.StoryPreloader ? window.StoryPreloader.resolveUrl(rawSrc) : rawSrc;
     voiceEl.dataset.origSrc = rawSrc;
-    voiceEl.src = resolvedSrc;
-    voiceEl.currentTime = 0;
-    syncVoiceUI();
-    voiceEl.play().then(() => {
-      voicePlaying = true;
+
+    const startPlayback = (srcUrl) => {
+      if (currentChapter !== chapterNum || !narrationEnabled) return;
+      voiceEl.src = srcUrl;
+      voiceEl.currentTime = 0;
       syncVoiceUI();
-      updateMusicDuck();
-    }).catch(() => {
-      voicePlaying = false;
-      syncVoiceUI();
-      updateMusicDuck();
-    });
+      voiceEl.play().then(() => {
+        voicePlaying = true;
+        syncVoiceUI();
+        updateMusicDuck();
+      }).catch(() => {
+        voicePlaying = false;
+        syncVoiceUI();
+        updateMusicDuck();
+      });
+    };
+
+    if (isVaultAssetPath(rawSrc)) {
+      const cached = window.StoryVault.getCachedBlobUrl(rawSrc);
+      if (cached) {
+        startPlayback(cached);
+      } else {
+        window.StoryVault.fetchAssetBlobUrl(rawSrc)
+          .then((blobUrl) => startPlayback(blobUrl))
+          .catch(() => {
+            voicePlaying = false;
+            syncVoiceUI();
+            updateMusicDuck();
+          });
+      }
+      return;
+    }
+
+    const resolvedSrc = window.StoryPreloader ? window.StoryPreloader.resolveUrl(rawSrc) : rawSrc;
+    startPlayback(resolvedSrc);
   }
 
   voiceEl.addEventListener("loadedmetadata", syncVoiceUI);
@@ -276,7 +358,7 @@
   voiceEl.addEventListener("error", () => {
     const cur = voiceEl.getAttribute("src") || "";
     const raw = voiceEl.dataset.origSrc || "";
-    if (cur.startsWith("blob:") && raw) {
+    if (cur.startsWith("blob:") && raw && !isVaultAssetPath(raw)) {
       voiceEl.setAttribute("src", raw);
       voiceEl.load();
       voiceEl.play().catch(() => {});
@@ -584,16 +666,6 @@
     voiceScrub.addEventListener("pointerup", commitScrub);
   }
 
-  btnReplay.addEventListener("click", () => showScene(1));
-  btnBackCover.addEventListener("click", () => showScene("cover"));
-
-  document.querySelectorAll("[data-goto]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const target = Number(btn.dataset.goto);
-      if (target >= 1 && target <= TOTAL_CHAPTERS) showScene(target);
-    });
-  });
-
   // Keyboard navigation (desktop testing)
   document.addEventListener("keydown", (e) => {
     const authModalEl = document.getElementById("authModal");
@@ -654,40 +726,6 @@
   }, { passive: true });
 
   // =====================================================================
-  // CHAPTER 1: CHAT TABS
-  // =====================================================================
-  document.querySelectorAll("[data-chat-tab]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const target = btn.getAttribute("data-chat-tab");
-      document.querySelectorAll("[data-chat-tab]").forEach((b) => b.classList.toggle("active", b === btn));
-      document.getElementById("chat-ig").classList.toggle("active", target === "ig");
-      document.getElementById("chat-wa").classList.toggle("active", target === "wa");
-    });
-  });
-
-  // =====================================================================
-  // PHOTO-ONLY POLAROID GALLERIES (Ch 2, 3, 9)
-  // =====================================================================
-  document.querySelectorAll(".polaroid-stage").forEach((stageEl) => {
-    const imgEl = stageEl.querySelector(".pol-img");
-    const capEl = stageEl.querySelector(".pol-caption");
-    const dateEl = stageEl.querySelector(".pol-date");
-    const thumbs = stageEl.querySelectorAll(".thumb");
-    thumbs.forEach((btn) => {
-      btn.addEventListener("click", () => {
-        if (!isAutoSlideTick) stopSlideshow();
-        thumbs.forEach((t) => t.classList.remove("active"));
-        btn.classList.add("active");
-        if (isAutoSlideTick) swapImageSmooth(imgEl, btn.dataset.src);
-        else imgEl.src = btn.dataset.src;
-        capEl.textContent = btn.dataset.cap || "";
-        dateEl.textContent = btn.dataset.date || "";
-        imgEl.dataset.note = btn.dataset.note || "";
-      });
-    });
-  });
-
-  // =====================================================================
   // MIXED PHOTO + VIDEO SWITCHERS (Ch 4, 5, 7, 8, 10)
   // =====================================================================
   function setupMixedSwitcher(rootId, prefix) {
@@ -720,8 +758,7 @@
         const pane = btn.dataset[`${prefix}Pane`];
 
         if (imgSrc && photoImg) {
-          if (isAutoSlideTick) swapImageSmooth(photoImg, imgSrc);
-          else photoImg.src = imgSrc;
+          setImgSrcResolved(photoImg, imgSrc, isAutoSlideTick);
           if (photoCap) photoCap.textContent = btn.dataset.cap || "";
           if (photoDate) photoDate.textContent = btn.dataset.date || "";
           photoImg.dataset.note = btn.dataset.note || "";
@@ -731,14 +768,20 @@
           const same = prevOrig === vidSrc;
           if (window.StoryPreloader) {
             const poster = window.StoryPreloader.posterForVideo(vidSrc);
-            if (poster) videoEl.poster = poster;
+            if (poster) {
+              if (isVaultAssetPath(poster)) {
+                window.StoryVault.hydrateVideo(videoEl, null, poster);
+              } else {
+                videoEl.poster = poster;
+              }
+            }
             window.StoryPreloader.applyVideoCache(videoEl, vidSrc);
           } else if (!same) {
             videoEl.setAttribute("src", vidSrc);
           }
           if (!same || videoEl.readyState === 0) {
             videoEl.setAttribute("preload", "auto");
-            videoEl.load();
+            if (videoEl.getAttribute("src")) videoEl.load();
           }
           if (videoCap) videoCap.textContent = btn.dataset.cap || "";
           if (videoDate) videoDate.textContent = btn.dataset.date || "";
@@ -750,25 +793,19 @@
     });
   }
 
-  setupMixedSwitcher("pedidoSwitcher", "pedido");
-  setupMixedSwitcher("festaSwitcher", "festa");
-  setupMixedSwitcher("funSwitcher", "fun");
-  setupMixedSwitcher("agoSwitcher", "ago");
-  setupMixedSwitcher("novSwitcher", "nov");
-
   // =====================================================================
   // CHAPTER 6: FAITHFUL 2D INTERACTIVE FLIPBOOK + EXTRA LETTERS + READER
   // =====================================================================
-  const bookSheet2D = document.getElementById("bookSheet2D");
-  const bookCaption = document.getElementById("bookCaption");
-  const bookPageInd = document.getElementById("bookPageInd");
-  const bookNav = document.getElementById("bookNav");
-  const bookPrev = document.getElementById("bookPrev");
-  const bookNext = document.getElementById("bookNext");
-  const bookSideDesc = document.getElementById("bookSideDesc");
-  const bookSideQuote = document.getElementById("bookSideQuote");
-  const btnOpenReader = document.getElementById("btnOpenReader");
-  const btnViewOrigPhoto = document.getElementById("btnViewOrigPhoto");
+  let bookSheet2D = null;
+  let bookCaption = null;
+  let bookPageInd = null;
+  let bookNav = null;
+  let bookPrev = null;
+  let bookNext = null;
+  let bookSideDesc = null;
+  let bookSideQuote = null;
+  let btnOpenReader = null;
+  let btnViewOrigPhoto = null;
 
   const readerModal = document.getElementById("readerModal");
   const readerScroll = document.getElementById("readerScroll");
@@ -791,23 +828,24 @@
 
   function renderBook() {
     const item = currentBookItem();
-    if (!item) return;
+    if (!item || !bookSheet2D) return;
 
     bookSheet2D.innerHTML = sheetMarkup(item);
+    if (window.StoryVault) window.StoryVault.hydrateContainerImages(bookSheet2D);
     bookSheet2D.scrollTop = 0;
-    bookCaption.textContent = item.cap;
+    if (bookCaption) bookCaption.textContent = item.cap;
 
     if (bookMode === "book") {
-      bookPageInd.textContent = `${bookIndex + 1} / ${BOOK_PAGES.length}`;
-      bookNav.classList.remove("hidden");
-      bookPrev.disabled = bookIndex === 0;
-      bookNext.disabled = bookIndex === BOOK_PAGES.length - 1;
-      bookSideDesc.innerHTML = 'Refizemos cada página em <strong>2D nítido</strong>, preservando as cores do papel, as anotações em rosa e laranja, o print colado e a foto real da capa, mas fácil de ler no iPhone.';
-      bookSideQuote.textContent = "“toque na página para abrir o modo leitura em tela cheia (e ainda dá pra ver a foto original quando quiser!).”";
+      if (bookPageInd) bookPageInd.textContent = `${bookIndex + 1} / ${BOOK_PAGES.length}`;
+      if (bookNav) bookNav.classList.remove("hidden");
+      if (bookPrev) bookPrev.disabled = bookIndex === 0;
+      if (bookNext) bookNext.disabled = bookIndex === BOOK_PAGES.length - 1;
+      if (bookSideDesc) bookSideDesc.innerHTML = 'Refizemos cada página em <strong>2D nítido</strong>, preservando as cores do papel, as anotações em rosa e laranja, o print colado e a foto real da capa, mas fácil de ler no iPhone.';
+      if (bookSideQuote) bookSideQuote.textContent = "“toque na página para abrir o modo leitura em tela cheia (e ainda dá pra ver a foto original quando quiser!).”";
     } else {
-      bookNav.classList.add("hidden");
-      bookSideDesc.innerHTML = item.desc;
-      bookSideQuote.textContent = item.quote;
+      if (bookNav) bookNav.classList.add("hidden");
+      if (bookSideDesc) bookSideDesc.innerHTML = item.desc;
+      if (bookSideQuote) bookSideQuote.textContent = item.quote;
     }
 
     if (readerModal && !readerModal.classList.contains("hidden")) {
@@ -819,6 +857,7 @@
     const item = currentBookItem();
     if (!item) return;
     readerSheetHolder.innerHTML = sheetMarkup(item);
+    if (window.StoryVault) window.StoryVault.hydrateContainerImages(readerSheetHolder);
     readerScroll.scrollTop = 0;
     readerTitle.textContent = item.cap;
     if (bookMode === "book") {
@@ -840,46 +879,31 @@
     readerModal.classList.add("hidden");
   }
 
-  bookPrev.addEventListener("click", (e) => {
-    e.stopPropagation();
-    if (bookIndex > 0) { bookIndex -= 1; renderBook(); }
-  });
-
-  bookNext.addEventListener("click", (e) => {
-    e.stopPropagation();
-    if (bookIndex < BOOK_PAGES.length - 1) { bookIndex += 1; renderBook(); }
-  });
-
-  readerPrev.addEventListener("click", () => {
-    if (bookMode === "book" && bookIndex > 0) { bookIndex -= 1; renderBook(); }
-  });
-
-  readerNext.addEventListener("click", () => {
-    if (bookMode === "book" && bookIndex < BOOK_PAGES.length - 1) { bookIndex += 1; renderBook(); }
-  });
-
-  document.querySelectorAll("[data-item-mode]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      bookMode = btn.dataset.itemMode;
-      document.querySelectorAll("[data-item-mode]").forEach((b) => b.classList.toggle("active", b === btn));
-      renderBook();
+  if (readerPrev) {
+    readerPrev.addEventListener("click", () => {
+      if (bookMode === "book" && bookIndex > 0) { bookIndex -= 1; renderBook(); }
     });
-  });
+  }
 
-  bookSheet2D.addEventListener("click", openReader);
-  btnOpenReader.addEventListener("click", openReader);
-  readerClose.addEventListener("click", closeReader);
-  readerModal.addEventListener("click", (e) => {
-    if (e.target === readerModal) closeReader();
-  });
+  if (readerNext) {
+    readerNext.addEventListener("click", () => {
+      if (bookMode === "book" && bookIndex < BOOK_PAGES.length - 1) { bookIndex += 1; renderBook(); }
+    });
+  }
+
+  if (readerClose) readerClose.addEventListener("click", closeReader);
+  if (readerModal) {
+    readerModal.addEventListener("click", (e) => {
+      if (e.target === readerModal) closeReader();
+    });
+  }
 
   function openCurrentOrigPhoto() {
     const item = currentBookItem();
     if (!item) return;
     openLightbox(item.src, item.cap, "foto original da peça física", "");
   }
-  btnViewOrigPhoto.addEventListener("click", openCurrentOrigPhoto);
-  readerOrigBtn.addEventListener("click", openCurrentOrigPhoto);
+  if (readerOrigBtn) readerOrigBtn.addEventListener("click", openCurrentOrigPhoto);
 
   // =====================================================================
   // LIGHTBOX FULLSCREEN ZOOM
@@ -893,7 +917,8 @@
 
   function openLightbox(src, cap, date, note) {
     stopSlideshow();
-    lbImg.src = src;
+    lbImg.src = "";
+    setImgSrcResolved(lbImg, src, false);
     lbCaption.textContent = cap || "";
     lbDate.textContent = date || "";
     if (note) {
@@ -910,21 +935,175 @@
     lbImg.src = "";
   }
 
-  document.querySelectorAll("[data-zoom-trigger]").forEach((card) => {
-    card.addEventListener("click", (e) => {
-      if (e.target.closest(".book-nav") || e.target.closest("button")) return;
-      const img = card.querySelector("img");
-      if (!img) return;
-      const cap = card.querySelector(".pol-caption")?.textContent || "";
-      const date = card.querySelector(".pol-date")?.textContent || "";
-      openLightbox(img.src, cap, date, img.dataset.note || "");
-    });
-  });
-
   lbClose.addEventListener("click", closeLightbox);
   lightbox.addEventListener("click", (e) => {
     if (e.target === lightbox) closeLightbox();
   });
+
+  // =====================================================================
+  // DYNAMIC CHAPTER BINDING (called immediately in dev mode or after Vault mount)
+  // =====================================================================
+  function bindChapters() {
+    if (chaptersBound) return;
+    if (!document.getElementById("scene-1")) return;
+    chaptersBound = true;
+
+    BOOK_PAGES = window.BOOK_PAGES_2D || [];
+    EXTRA_LETTERS = window.EXTRA_LETTERS_2D || {};
+    scenes = Array.from(document.querySelectorAll(".scene"));
+
+    btnReplay = document.getElementById("btnReplay");
+    btnBackCover = document.getElementById("btnBackCover");
+    if (btnReplay) btnReplay.addEventListener("click", () => showScene(1));
+    if (btnBackCover) btnBackCover.addEventListener("click", () => showScene("cover"));
+
+    document.querySelectorAll("[data-goto]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const target = Number(btn.dataset.goto);
+        if (target >= 1 && target <= TOTAL_CHAPTERS) showScene(target);
+      });
+    });
+
+    // Chapter 1: Chat tabs
+    document.querySelectorAll("[data-chat-tab]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const target = btn.getAttribute("data-chat-tab");
+        document.querySelectorAll("[data-chat-tab]").forEach((b) => b.classList.toggle("active", b === btn));
+        document.getElementById("chat-ig").classList.toggle("active", target === "ig");
+        document.getElementById("chat-wa").classList.toggle("active", target === "wa");
+      });
+    });
+
+    // Photo-only polaroid galleries (Ch 2, 3, 9)
+    document.querySelectorAll(".polaroid-stage").forEach((stageEl) => {
+      const imgEl = stageEl.querySelector(".pol-img");
+      const capEl = stageEl.querySelector(".pol-caption");
+      const dateEl = stageEl.querySelector(".pol-date");
+      const thumbs = stageEl.querySelectorAll(".thumb");
+      thumbs.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          if (!isAutoSlideTick) stopSlideshow();
+          thumbs.forEach((t) => t.classList.remove("active"));
+          btn.classList.add("active");
+          setImgSrcResolved(imgEl, btn.dataset.src, isAutoSlideTick);
+          capEl.textContent = btn.dataset.cap || "";
+          dateEl.textContent = btn.dataset.date || "";
+          imgEl.dataset.note = btn.dataset.note || "";
+        });
+      });
+    });
+
+    // Mixed photo + video switchers (Ch 4, 5, 7, 8, 10)
+    setupMixedSwitcher("pedidoSwitcher", "pedido");
+    setupMixedSwitcher("festaSwitcher", "festa");
+    setupMixedSwitcher("funSwitcher", "fun");
+    setupMixedSwitcher("agoSwitcher", "ago");
+    setupMixedSwitcher("novSwitcher", "nov");
+
+    // Chapter 6: 2D book controls
+    bookSheet2D = document.getElementById("bookSheet2D");
+    bookCaption = document.getElementById("bookCaption");
+    bookPageInd = document.getElementById("bookPageInd");
+    bookNav = document.getElementById("bookNav");
+    bookPrev = document.getElementById("bookPrev");
+    bookNext = document.getElementById("bookNext");
+    bookSideDesc = document.getElementById("bookSideDesc");
+    bookSideQuote = document.getElementById("bookSideQuote");
+    btnOpenReader = document.getElementById("btnOpenReader");
+    btnViewOrigPhoto = document.getElementById("btnViewOrigPhoto");
+
+    if (bookPrev) {
+      bookPrev.addEventListener("click", (e) => {
+        e.stopPropagation();
+        if (bookIndex > 0) { bookIndex -= 1; renderBook(); }
+      });
+    }
+    if (bookNext) {
+      bookNext.addEventListener("click", (e) => {
+        e.stopPropagation();
+        if (bookIndex < BOOK_PAGES.length - 1) { bookIndex += 1; renderBook(); }
+      });
+    }
+    document.querySelectorAll("[data-item-mode]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        bookMode = btn.dataset.itemMode;
+        document.querySelectorAll("[data-item-mode]").forEach((b) => b.classList.toggle("active", b === btn));
+        renderBook();
+      });
+    });
+    if (bookSheet2D) bookSheet2D.addEventListener("click", openReader);
+    if (btnOpenReader) btnOpenReader.addEventListener("click", openReader);
+    if (btnViewOrigPhoto) btnViewOrigPhoto.addEventListener("click", openCurrentOrigPhoto);
+
+    // Lightbox zoom triggers
+    document.querySelectorAll("[data-zoom-trigger]").forEach((card) => {
+      card.addEventListener("click", (e) => {
+        if (e.target.closest(".book-nav") || e.target.closest("button")) return;
+        const img = card.querySelector("img");
+        if (!img) return;
+        const cap = card.querySelector(".pol-caption")?.textContent || "";
+        const date = card.querySelector(".pol-date")?.textContent || "";
+        openLightbox(img.src || img.dataset.origSrc, cap, date, img.dataset.note || "");
+      });
+    });
+
+    bindVideoDucking();
+  }
+
+  // =====================================================================
+  // PUBLIC COVER 3D FRAME FLIP (works even before password unlock)
+  // =====================================================================
+  (function bindPublicCoverFlip() {
+    if (window.__coverFlipBound) return;
+    const frame3dScene = document.getElementById("frame3dScene");
+    const frame3d = document.getElementById("frame3d");
+    const frame3dBack = document.getElementById("frame3dBack");
+    const coverStamp = document.querySelector("#scene-cover .stamp-tag");
+    if (!frame3d) return;
+    window.__coverFlipBound = true;
+
+    let lastFlipTs = 0;
+    function markVersoFound() {
+      try {
+        const key = "nossa_historia_ee_v1";
+        const arr = JSON.parse(localStorage.getItem(key) || "[]");
+        if (Array.isArray(arr) && !arr.includes("verso")) {
+          arr.push("verso");
+          localStorage.setItem(key, JSON.stringify(arr));
+        }
+      } catch {}
+    }
+    function toggleFlip() {
+      const now = Date.now();
+      if (now - lastFlipTs < 450) return;
+      lastFlipTs = now;
+      const isFlipped = frame3d.classList.toggle("is-flipped");
+      if (frame3dScene) frame3dScene.classList.toggle("is-flipped", isFlipped);
+      if (frame3dBack) frame3dBack.setAttribute("aria-hidden", isFlipped ? "false" : "true");
+      if (isFlipped) markVersoFound();
+    }
+    function multiTap(el, count, windowMs, cb) {
+      if (!el) return;
+      let taps = 0;
+      let last = 0;
+      el.addEventListener("click", () => {
+        const now = Date.now();
+        taps = now - last <= windowMs ? taps + 1 : 1;
+        last = now;
+        if (taps >= count) { taps = 0; last = 0; cb(); }
+      });
+    }
+    multiTap(frame3d, 2, 750, toggleFlip);
+    multiTap(coverStamp, 3, 1200, toggleFlip);
+    if (frame3dBack) {
+      frame3dBack.addEventListener("click", (e) => {
+        if (frame3d.classList.contains("is-flipped")) {
+          e.stopPropagation();
+          toggleFlip();
+        }
+      });
+    }
+  })();
 
   // =====================================================================
   // CHAPTER 11: COUNT-UP STATS ANIMATION
@@ -966,15 +1145,26 @@
     }
   }
 
+  window.StoryApp = { bindChapters };
+
   // Initialize — keep internal media & preloading completely locked until password verified
-  bindVideoDucking();
   syncNarrationModeUI();
   syncMusicUI();
-  const qp = new URLSearchParams(window.location.search).get("scene");
-  if (!window.StoryAuth || window.StoryAuth.isUnlocked()) {
-    onContentUnlocked();
-    showScene(qp || "cover");
+
+  const init = () => {
+    bindChapters();
+    const qp = new URLSearchParams(window.location.search).get("scene");
+    if (!window.StoryAuth || window.StoryAuth.isUnlocked()) {
+      onContentUnlocked();
+      showScene(qp || "cover");
+    } else {
+      showScene("cover");
+    }
+  };
+
+  if (window.StoryVault && window.StoryVault.ready) {
+    window.StoryVault.ready.finally(init);
   } else {
-    showScene("cover");
+    init();
   }
 })();

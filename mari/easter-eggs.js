@@ -375,15 +375,18 @@
     if (isFlipped) unlock("verso");
   }
 
-  onMultiTap(frame3d, 2, 750, toggleFrameFlip);
-  onMultiTap(coverStamp, 3, 1200, toggleFrameFlip);
-  if (frame3dBack) {
-    frame3dBack.addEventListener("click", (e) => {
-      if (frame3d && frame3d.classList.contains("is-flipped")) {
-        e.stopPropagation();
-        toggleFrameFlip();
-      }
-    });
+  if (!window.__coverFlipBound) {
+    window.__coverFlipBound = true;
+    onMultiTap(frame3d, 2, 750, toggleFrameFlip);
+    onMultiTap(coverStamp, 3, 1200, toggleFrameFlip);
+    if (frame3dBack) {
+      frame3dBack.addEventListener("click", (e) => {
+        if (frame3d && frame3d.classList.contains("is-flipped")) {
+          e.stopPropagation();
+          toggleFrameFlip();
+        }
+      });
+    }
   }
 
   // -------------------------------------------------------------------

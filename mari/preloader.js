@@ -220,7 +220,22 @@
   // -------------------------------------------------------------------
   // Fetch / decode loaders
   // -------------------------------------------------------------------
-  function loadImage(task) {
+  function isVaultAsset(url) {
+    return Boolean(window.StoryVault && window.StoryVault.isVaultMode() && window.StoryVault.hasAsset(url));
+  }
+
+  async function loadImage(task) {
+    let targetSrc = task.url;
+    if (isVaultAsset(task.url)) {
+      try {
+        const t0 = performance.now();
+        targetSrc = await window.StoryVault.fetchAssetBlobUrl(task.url);
+        blobUrls.set(task.url, targetSrc);
+        recordThroughput(65536, performance.now() - t0);
+      } catch {
+        return false;
+      }
+    }
     return new Promise((resolve) => {
       const img = new Image();
       img.decoding = "async";
@@ -233,7 +248,7 @@
         }
       };
       img.onerror = () => resolve(false);
-      img.src = task.url;
+      img.src = targetSrc;
     });
   }
 
@@ -244,22 +259,32 @@
     }
     const t0 = performance.now();
     try {
-      const res = await fetch(task.url, { cache: "force-cache" });
-      if (!res.ok) return false;
-      const blob = await res.blob();
-      const elapsed = performance.now() - t0;
-      recordThroughput(blob.size, elapsed);
+      let blobUrl = "";
+      let byteSize = 0;
 
-      if (task.kind === "video") {
-        if (videoBytesTotal + blob.size > VIDEO_RAM_BUDGET) {
-          // Keep HTTP cache warm without exceeding JS RAM budget
+      if (isVaultAsset(task.url)) {
+        blobUrl = await window.StoryVault.fetchAssetBlobUrl(task.url);
+        const elapsed = performance.now() - t0;
+        recordThroughput(131072, elapsed);
+        byteSize = 2 * 1024 * 1024; // conservative estimate for RAM budget accounting
+      } else {
+        const res = await fetch(task.url, { cache: "force-cache" });
+        if (!res.ok) return false;
+        const blob = await res.blob();
+        const elapsed = performance.now() - t0;
+        recordThroughput(blob.size, elapsed);
+        byteSize = blob.size;
+        if (task.kind === "video" && videoBytesTotal + byteSize > VIDEO_RAM_BUDGET) {
           return true;
         }
-        videoBytesTotal += blob.size;
-        videoBytesMap.set(task.url, blob.size);
+        blobUrl = URL.createObjectURL(blob);
       }
 
-      const blobUrl = URL.createObjectURL(blob);
+      if (task.kind === "video") {
+        videoBytesTotal += byteSize;
+        videoBytesMap.set(task.url, byteSize);
+      }
+
       blobUrls.set(task.url, blobUrl);
 
       // Keep already-idle video elements wired to cached blob only if still on original unloaded state
@@ -345,7 +370,8 @@
   function resolveUrl(origUrl) {
     const clean = normUrl(origUrl);
     if (!clean) return origUrl;
-    return blobUrls.get(clean) || clean;
+    const vaultCached = window.StoryVault && window.StoryVault.getCachedBlobUrl(clean);
+    return vaultCached || blobUrls.get(clean) || clean;
   }
 
   function applyVideoCache(videoEl, origUrl) {
@@ -354,13 +380,32 @@
     if (!clean) return false;
     videoEl.dataset.origSrc = clean;
 
+    if (isVaultAsset(clean)) {
+      const cached = window.StoryVault.getCachedBlobUrl(clean) || blobUrls.get(clean);
+      if (cached) {
+        const changed = videoEl.getAttribute("src") !== cached;
+        if (changed) videoEl.setAttribute("src", cached);
+        return changed;
+      }
+      window.StoryVault.fetchAssetBlobUrl(clean)
+        .then((blobUrl) => {
+          blobUrls.set(clean, blobUrl);
+          if (videoEl.dataset.origSrc === clean && videoEl.getAttribute("src") !== blobUrl) {
+            videoEl.setAttribute("src", blobUrl);
+            videoEl.load();
+          }
+        })
+        .catch(() => {});
+      return true;
+    }
+
     // Attach one-time fallback so iOS Safari falls back cleanly if a blob: video URL ever fails
     if (!videoEl.dataset.cacheFallbackBound) {
       videoEl.dataset.cacheFallbackBound = "1";
       videoEl.addEventListener("error", () => {
         const curSrc = videoEl.getAttribute("src") || "";
         const raw = videoEl.dataset.origSrc || "";
-        if (curSrc.startsWith("blob:") && raw) {
+        if (curSrc.startsWith("blob:") && raw && !isVaultAsset(raw)) {
           const deadBlob = blobUrls.get(raw);
           blobUrls.delete(raw);
           const sz = videoBytesMap.get(raw) || 0;
