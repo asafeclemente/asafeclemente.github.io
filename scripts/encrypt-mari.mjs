@@ -11,6 +11,7 @@
  *   node scripts/encrypt-mari.mjs
  *   node scripts/encrypt-mari.mjs --passphrases-file .mari-passphrases.txt
  *   node scripts/encrypt-mari.mjs --from-backup
+ *   node scripts/encrypt-mari.mjs --text-only
  */
 
 import crypto from "node:crypto";
@@ -106,15 +107,46 @@ function shuffleInPlace(arr) {
 }
 
 function parseArgs(argv) {
-  const args = { passphrasesFile: null, fromBackup: false };
+  const args = { passphrasesFile: null, fromBackup: false, textOnly: false };
   for (let i = 0; i < argv.length; i++) {
     if (argv[i] === "--passphrases-file" && argv[i + 1]) {
       args.passphrasesFile = path.resolve(process.cwd(), argv[++i]);
     } else if (argv[i] === "--from-backup") {
       args.fromBackup = true;
+    } else if (argv[i] === "--text-only") {
+      args.textOnly = true;
     }
   }
   return args;
+}
+
+async function promptSinglePassphrase(promptText) {
+  const rl = readline.createInterface({ input: process.stdin, output: process.stdout });
+  const ans = await new Promise((resolve) => rl.question(promptText, resolve));
+  rl.close();
+  return ans;
+}
+
+function unwrapMasterKeyFromManifest(manifest, rawPhrase) {
+  const norm = normalizeInput(rawPhrase);
+  if (!norm) return null;
+  const salt = Buffer.from(manifest.salt, "base64");
+  const kek = crypto.pbkdf2Sync(Buffer.from(norm, "utf8"), salt, manifest.iterations, 32, "sha256");
+
+  for (const entry of manifest.keys) {
+    try {
+      const iv = Buffer.from(entry.iv, "base64");
+      const ctWithTag = Buffer.from(entry.ct, "base64");
+      const tag = ctWithTag.subarray(ctWithTag.length - 16);
+      const ct = ctWithTag.subarray(0, ctWithTag.length - 16);
+      const decipher = crypto.createDecipheriv("aes-256-gcm", kek, iv);
+      decipher.setAuthTag(tag);
+      return Buffer.concat([decipher.update(ct), decipher.final()]);
+    } catch {
+      // try next wrapped key
+    }
+  }
+  return null;
 }
 
 async function promptPassphrases() {
@@ -185,8 +217,101 @@ function extractChaptersFromHtml(html) {
   return { publicHtml, chaptersHtml };
 }
 
+async function runTextOnly(args) {
+  const t0 = Date.now();
+  const manifestPath = path.join(VAULT_DIR, "manifest.json");
+  if (!fs.existsSync(manifestPath)) {
+    console.error("Erro: mari/vault/manifest.json não encontrado.");
+    console.error("Rode primeiro a criptografia completa: node scripts/encrypt-mari.mjs");
+    process.exit(1);
+  }
+
+  const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf8"));
+
+  // Check where plaintext text files live (mari/ if decrypted, otherwise .mari-private/)
+  const mariHtmlExists = fs.existsSync(path.join(MARI_DIR, "index.html"));
+  const mariHasChapters =
+    mariHtmlExists &&
+    /data-scene="1"/i.test(fs.readFileSync(path.join(MARI_DIR, "index.html"), "utf8")) &&
+    fs.existsSync(path.join(MARI_DIR, "book2d.js")) &&
+    fs.existsSync(path.join(MARI_DIR, "easter-eggs.js"));
+
+  let srcDir = BACKUP_DIR;
+  if (!args.fromBackup && mariHasChapters) {
+    srcDir = MARI_DIR;
+    // Keep .mari-private/ text backup in sync
+    fs.mkdirSync(BACKUP_DIR, { recursive: true });
+    fs.copyFileSync(path.join(MARI_DIR, "index.html"), path.join(BACKUP_DIR, "index.html"));
+    fs.copyFileSync(path.join(MARI_DIR, "book2d.js"), path.join(BACKUP_DIR, "book2d.js"));
+    fs.copyFileSync(path.join(MARI_DIR, "easter-eggs.js"), path.join(BACKUP_DIR, "easter-eggs.js"));
+    console.log("Lendo textos editados de mari/ (e sincronizando backup em .mari-private/)...");
+  } else {
+    if (
+      !fs.existsSync(path.join(BACKUP_DIR, "index.html")) ||
+      !fs.existsSync(path.join(BACKUP_DIR, "book2d.js")) ||
+      !fs.existsSync(path.join(BACKUP_DIR, "easter-eggs.js"))
+    ) {
+      console.error("Erro: arquivos de texto não encontrados em .mari-private/ nem em mari/.");
+      console.error("Se quiser restaurar a partir do vault, rode primeiro: node scripts/decrypt-mari.mjs");
+      process.exit(1);
+    }
+    console.log(`Lendo textos editados de ${path.relative(REPO_ROOT, BACKUP_DIR)}/...`);
+  }
+
+  // Obtain 1 current passphrase to unwrap existing masterKey
+  let rawPhrase = "";
+  if (args.passphrasesFile) {
+    if (!fs.existsSync(args.passphrasesFile)) {
+      console.error(`Arquivo de senhas não encontrado: ${args.passphrasesFile}`);
+      process.exit(1);
+    }
+    const first = fs
+      .readFileSync(args.passphrasesFile, "utf8")
+      .split(/\r?\n/)
+      .map((l) => l.trim())
+      .find((l) => l && !l.startsWith("#"));
+    rawPhrase = first || "";
+  } else if (process.env.MARI_PASSPHRASE) {
+    rawPhrase = process.env.MARI_PASSPHRASE;
+  } else if (process.env.MARI_PASSPHRASES) {
+    rawPhrase = process.env.MARI_PASSPHRASES.split(/\r?\n/).find((l) => l.trim()) || "";
+  } else {
+    rawPhrase = await promptSinglePassphrase("Digite uma frase secreta atual para destravar a chave mestra: ");
+  }
+
+  const masterKey = unwrapMasterKeyFromManifest(manifest, rawPhrase);
+  if (!masterKey) {
+    console.error("Erro: frase secreta incorreta (não foi possível abrir a chave mestra atual).");
+    process.exit(1);
+  }
+
+  // Re-encrypt ONLY chapters.html.enc, book2d.js.enc, easter-eggs.js.enc with fresh random IVs
+  const fullHtml = fs.readFileSync(path.join(srcDir, "index.html"), "utf8");
+  const { publicHtml, chaptersHtml } = extractChaptersFromHtml(fullHtml);
+  fs.writeFileSync(path.join(MARI_DIR, manifest.payloads.chapters), encryptAesGcm(Buffer.from(chaptersHtml, "utf8"), masterKey));
+
+  const book2dBuf = fs.readFileSync(path.join(srcDir, "book2d.js"));
+  const eeBuf = fs.readFileSync(path.join(srcDir, "easter-eggs.js"));
+  fs.writeFileSync(path.join(MARI_DIR, manifest.payloads.book2d), encryptAesGcm(book2dBuf, masterKey));
+  fs.writeFileSync(path.join(MARI_DIR, manifest.payloads.easterEggs), encryptAesGcm(eeBuf, masterKey));
+
+  // Update public mari/index.html shell and ensure plaintext JS scripts are not left behind
+  fs.writeFileSync(path.join(MARI_DIR, "index.html"), publicHtml, "utf8");
+  fs.rmSync(path.join(MARI_DIR, "book2d.js"), { force: true });
+  fs.rmSync(path.join(MARI_DIR, "easter-eggs.js"), { force: true });
+
+  const elapsedMs = Date.now() - t0;
+  console.log(`\n✓ Modo --text-only concluído em ${elapsedMs} ms!`);
+  console.log("  • Atualizados: chapters.html.enc, book2d.js.enc, easter-eggs.js.enc e mari/index.html");
+  console.log("  • Preservados (intocados): manifest.json, index.json.enc e todos os arquivos em mari/vault/assets/");
+}
+
 async function main() {
   const args = parseArgs(process.argv.slice(2));
+  if (args.textOnly) {
+    await runTextOnly(args);
+    return;
+  }
 
   // Determine source directory (mari/ if plaintext exists, or .mari-private/ if already encrypted)
   const hasPlaintextInMari =
